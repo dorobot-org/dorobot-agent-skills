@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dorobot Embodied Agent Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one long-read column (~40em CJK) like a WeChat article; diagrams scroll sideways on phones; numbered sections follow the article's own sequence */
+:root {
+  --paper: #f7f8f7;
+  --surface: #ffffff;
+  --ink: #1a2321;
+  --muted: #5a6763;
+  --line: #d9dfdc;
+  --run: #0e6b62;      --run-soft: #e2f1ee;   /* execution loop, runtime */
+  --dev: #9a5b0b;      --dev-soft: #f8ecd9;   /* development loop */
+  --font-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #111614; --surface: #18201d; --ink: #e2e9e6; --muted: #97a6a1; --line: #2b3632;
+    --run: #5fc4b6; --run-soft: #173430; --dev: #e3a957; --dev-soft: #3a2c17;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #111614; --surface: #18201d; --ink: #e2e9e6; --muted: #97a6a1; --line: #2b3632;
+  --run: #5fc4b6; --run-soft: #173430; --dev: #e3a957; --dev-soft: #3a2c17;
+  color-scheme: dark;
+}
+
+body { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.85; }
+.page { max-width: 46rem; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 44px 72px; display: grid; gap: 40px; }
+section, header { display: grid; gap: 18px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; line-height: 1.35; font-weight: 700; }
+h1 { font-size: clamp(25px, 4.4vw, 32px); letter-spacing: 0.01em; }
+h2 { font-size: 21px; display: flex; align-items: baseline; gap: 12px; }
+h2 .no { font-family: var(--font-mono); font-size: 15px; font-weight: 500; color: var(--run); letter-spacing: 0.04em; }
+h3 { font-size: 17px; }
+p { margin: 0; }
+.kicker { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--run); }
+.lede { font-size: 17px; }
+.meta { font-size: 13px; color: var(--muted); }
+strong { font-weight: 700; }
+code { font-family: var(--font-mono); font-size: 0.84em; background: var(--run-soft); padding: 1px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+a { color: var(--run); text-underline-offset: 3px; }
+a:focus-visible { outline: 2px solid var(--run); outline-offset: 2px; }
+
+.thesis { border-left: 3px solid var(--run); padding: 4px 0 4px 18px; font-size: 17px; }
+
+figure { margin: 6px 0; display: grid; gap: 10px; }
+.fig-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 10px; }
+.fig-wrap svg { display: block; width: 100%; min-width: 600px; height: auto; color: var(--ink); }
+figcaption { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+.roles { display: grid; gap: 14px; }
+.role { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 14px; align-items: baseline; }
+.role b { font-weight: 700; }
+.role .tag { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; color: var(--muted); font-weight: 500; letter-spacing: 0.04em; }
+tr:last-child td { border-bottom: 0; }
+td.num { font-family: var(--font-mono); }
+
+.split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.split > div { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; font-size: 15px; }
+.split h3 { font-size: 15px; }
+.split ul { margin: 0; padding-left: 1.1em; color: var(--muted); display: grid; gap: 4px; }
+.status { display: grid; gap: 8px; }
+.st { display: grid; grid-template-columns: 6em minmax(0, 1fr); gap: 12px; font-size: 15px; }
+.pill { font-size: 12px; font-weight: 500; border-radius: 999px; padding: 1px 9px; height: fit-content; text-align: center; white-space: nowrap; }
+.pill.done { color: var(--run); background: var(--run-soft); }
+.pill.next { color: var(--dev); background: var(--dev-soft); }
+
+ol.refs { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
+ol.refs a { overflow-wrap: anywhere; }
+footer { border-top: 1px solid var(--line); padding-top: 18px; font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
+
+@media (max-width: 620px) {
+  .role { grid-template-columns: 1fr; gap: 2px; }
+  .split { grid-template-columns: 1fr; }
+}
+</style>
+<style>body { margin: 0; } img { max-width: 100%; }</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="kicker">Embodied agent · Architecture overview</div>
+    <h1>The Dorobot embodied agent stack: the model picks skills, skills connect to the robot, and skills reach the real robot only after certification in simulation</h1>
+    <p class="meta">November 2026 · Based on the current code in dorobot-studio, OctOS, dora-rs, AISLE, so-arm101-dora-node and other repos</p>
+    <p class="lede">The Dorobot software stack organizes large models, agent hosts, robot skills, a dataflow runtime, simulation evaluation, and data and training into one set of open-source components. Robot capabilities are exposed through one unified skill spec, and any MCP-capable agent can call them.</p>
+    <p class="thesis">At the system-architecture level, the core of this approach is: <strong>at runtime, the model chooses among bounded skills and a local controller executes them; at development time, a coding agent writes skills, and they are deployed only after simulation evaluation certifies them.</strong> The certified code and the code that drives the real robot are the same code.</p>
+    <p>Take the SO-101 arm as an example. The same vendor node, <code>so-arm101-dora-node</code>, drives the real robot over a serial port and, connected to AISLE's lockstep simulation, completes the pill-box pick-and-place evaluation. In 10 scenarios it succeeded every time, the same as AISLE's built-in expert controller, and the safety layer blocked none of its 29806 joint commands.</p>
+  </header>
+
+  <section>
+    <h2><span class="no">01</span>Model, host, skills, runtime: who does what?</h2>
+    <p>To understand this approach, first separate five roles.</p>
+    <div class="roles">
+      <div class="role"><b>Model</b><p>Understands instructions and images, chooses the next action, and writes skill code at development time. OctOS connects to more than ten model providers. The nano-household example uses DeepSeek to look at three camera images and choose a subgoal; a local deployment can use Qwen.</p></div>
+      <div class="role"><b>Agent host</b><p>The model calls tools through a host. The runtime host is <strong>OctOS</strong>: it manages plugin lifecycles and calls skills one call at a time. The development host is <strong>Claude Code / Codex</strong>: it reads and writes code, runs tests, and submits evaluations. Any MCP client can also drive the robot directly.</p></div>
+      <div class="role"><b>Robot skills</b><p>There is only one spec. Device nodes follow <strong>SPEC-VENDOR-NODE-V1</strong>, and the actions a node declares automatically become HTTP tools and MCP tools in <code>octos_spec_bridge</code>. <code>SKILL.md</code> documents the lifecycle and how to operate the device. When actions need to be combined, add a <code>manifest.json</code> and an executable script. Covered so far: SO-101, LeKiwi, reBot, UR5e, AgiBot D1, G1, TurtleBot3 and others.</p></div>
+      <div class="role"><b>Runtime</b><p>The <strong>dora-rs</strong> dataflow connects camera, planning, control and safety nodes into one graph. Nodes pass Arrow data to each other with low latency, and each node can be replaced on its own.</p></div>
+      <div class="role"><b>Evaluation and workbench</b><p><strong>AISLE</strong> handles lockstep simulation, frozen verifiers and skill certification. <strong>dorobot-studio</strong> handles data collection, review, ACT training, Nexus simulation, and live preview and replay of runs.</p></div>
+    </div>
+
+    <figure>
+      <div class="fig-wrap">
+        <svg viewBox="0 0 700 430" role="img" aria-label="Layered architecture: models and agent hosts at the top; the skill layer exposes HTTP and MCP tools through the bridge; the dora dataflow in the middle; the vendor node can switch between three backends: real robot, MuJoCo and AISLE. On the right, AISLE and Studio span all layers.">
+          <defs>
+            <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+          </defs>
+          <g font-family="Noto Sans SC, sans-serif" font-size="13" fill="currentColor">
+            <!-- models -->
+            <rect x="20" y="14" width="470" height="44" rx="5" fill="none" stroke="currentColor" opacity="0.9"/>
+            <text x="34" y="41" font-weight="700">Models</text>
+            <text x="110" y="41" font-size="12" opacity="0.8">DeepSeek · Qwen · Claude · Gemini … (understand, pick, code)</text>
+            <!-- hosts -->
+            <rect x="20" y="76" width="228" height="56" rx="5" fill="var(--run-soft)" stroke="var(--run)"/>
+            <text x="34" y="100" font-weight="700">OctOS</text>
+            <text x="34" y="120" font-size="12" opacity="0.8">Runtime host: picks skills, calls tools</text>
+            <rect x="262" y="76" width="228" height="56" rx="5" fill="var(--dev-soft)" stroke="var(--dev)"/>
+            <text x="276" y="100" font-weight="700">Claude Code / Codex</text>
+            <text x="276" y="120" font-size="12" opacity="0.8">Dev host: writes skills, runs evals</text>
+            <!-- skills -->
+            <rect x="20" y="152" width="470" height="62" rx="5" fill="none" stroke="currentColor"/>
+            <text x="34" y="176" font-weight="700">Skill layer (one spec)</text>
+            <text x="34" y="198" font-size="11" opacity="0.8">SKILL.md + octos_spec_bridge: HTTP /tools/&lt;verb&gt;, /mcp; optional manifest.json + main</text>
+            <!-- dora -->
+            <rect x="20" y="234" width="470" height="44" rx="5" fill="none" stroke="currentColor"/>
+            <text x="34" y="261" font-weight="700">dora-rs dataflow</text>
+            <text x="160" y="261" font-size="12" opacity="0.8">cmd_request / cmd_response / state / safety_event</text>
+            <!-- vendor node -->
+            <rect x="20" y="298" width="470" height="50" rx="5" fill="var(--run-soft)" stroke="var(--run)"/>
+            <text x="34" y="320" font-weight="700">Vendor node SPEC-VENDOR-NODE-V1</text>
+            <text x="34" y="339" font-size="12" opacity="0.8">so-arm101-dora-node etc.: action checks, speed limits, min TCP height, E-stop</text>
+            <!-- backends -->
+            <rect x="20" y="368" width="148" height="44" rx="5" fill="none" stroke="currentColor"/>
+            <text x="94" y="395" text-anchor="middle">Real robot · Feetech</text>
+            <rect x="181" y="368" width="148" height="44" rx="5" fill="none" stroke="currentColor"/>
+            <text x="255" y="395" text-anchor="middle">MuJoCo simulation</text>
+            <rect x="342" y="368" width="148" height="44" rx="5" fill="none" stroke="var(--dev)"/>
+            <text x="416" y="395" text-anchor="middle">AISLE lockstep sim</text>
+            <!-- vertical arrows -->
+            <line x1="134" y1="58" x2="134" y2="74" stroke="currentColor" marker-end="url(#a1)"/>
+            <line x1="134" y1="132" x2="134" y2="150" stroke="currentColor" marker-end="url(#a1)"/>
+            <line x1="376" y1="132" x2="376" y2="150" stroke="currentColor" marker-end="url(#a1)"/>
+            <line x1="255" y1="214" x2="255" y2="232" stroke="currentColor" marker-end="url(#a1)"/>
+            <line x1="255" y1="278" x2="255" y2="296" stroke="currentColor" marker-end="url(#a1)"/>
+            <line x1="94" y1="348" x2="94" y2="366" stroke="currentColor" marker-end="url(#a1)"/>
+            <line x1="255" y1="348" x2="255" y2="366" stroke="currentColor" marker-end="url(#a1)"/>
+            <line x1="416" y1="348" x2="416" y2="366" stroke="currentColor" marker-end="url(#a1)"/>
+            <text x="144" y="145" font-size="11" opacity="0.7">MCP call</text>
+            <!-- pillars -->
+            <rect x="520" y="76" width="74" height="336" rx="5" fill="var(--dev-soft)" stroke="var(--dev)"/>
+            <text x="557" y="106" text-anchor="middle" font-weight="700">AISLE</text>
+            <text x="557" y="134" text-anchor="middle" font-size="10">Lockstep sim</text>
+            <text x="557" y="154" text-anchor="middle" font-size="10">Frozen verifier</text>
+            <text x="557" y="174" text-anchor="middle" font-size="10">Held-out seeds</text>
+            <text x="557" y="194" text-anchor="middle" font-size="10">Fault injection</text>
+            <text x="557" y="214" text-anchor="middle" font-size="10">Certification</text>
+            <rect x="606" y="14" width="74" height="398" rx="5" fill="none" stroke="currentColor"/>
+            <text x="643" y="44" text-anchor="middle" font-weight="700">Studio</text>
+            <text x="643" y="72" text-anchor="middle" font-size="12">Collection</text>
+            <text x="643" y="92" text-anchor="middle" font-size="12">Review</text>
+            <text x="643" y="112" text-anchor="middle" font-size="12">ACT training</text>
+            <text x="643" y="132" text-anchor="middle" font-size="12">Nexus sim</text>
+            <text x="643" y="152" text-anchor="middle" font-size="12">Live preview</text>
+            <text x="643" y="172" text-anchor="middle" font-size="12">Replay</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>Figure 1. System architecture grouped by responsibility. The skill layer has only one spec. Below the vendor node you can swap in the real robot, MuJoCo, or AISLE's lockstep simulation; the skills and MCP calls above stay the same. AISLE and Studio span all layers and handle certification and data respectively.</figcaption>
+    </figure>
+
+    <p>These components all live in the dora-rs and OctOS open-source ecosystems and are released independently. Changing the model does not affect skills, changing the robot only means changing the vendor node, and changing the simulator only means changing the node backend.</p>
+  </section>
+
+  <section>
+    <h2><span class="no">02</span>How does one instruction reach the arm?</h2>
+    <p>Take “put the pill box in the tray” as an example. For the arm to do this, the system has to see the tabletop, find the pill box, compute a grasp path, and turn each step into joint motion. Every step also has to pass a safety check.</p>
+    <p>The path runs at two speeds. The <strong>slow part</strong> belongs to the model: it understands the task, looks at the current image, and picks the next subgoal from a whitelist, such as “move above the pill box”. The <strong>fast part</strong> belongs to the local controller: it interpolates the trajectory, checks tracking error, and waits for the arm to arrive. It runs continuously on the local machine and does not need to call the model every control cycle.</p>
+
+    <figure>
+      <div class="fig-wrap">
+        <svg viewBox="0 0 720 250" role="img" aria-label="Path of one action call: the user instruction goes to OctOS; after the model picks an action, it calls the bridge over MCP; the bridge sends the request into the dora dataflow; the vendor node validates it and writes it to the servos. State and results return along the same path.">
+          <defs>
+            <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+          </defs>
+          <g font-family="Noto Sans SC, sans-serif" font-size="13" fill="currentColor">
+            <rect x="10" y="40" width="100" height="56" rx="5" fill="none" stroke="currentColor"/>
+            <text x="60" y="64" text-anchor="middle" font-weight="700">Task</text>
+            <text x="60" y="84" text-anchor="middle" font-size="12" opacity="0.8">Prompt + image</text>
+
+            <rect x="150" y="40" width="120" height="56" rx="5" fill="var(--run-soft)" stroke="var(--run)"/>
+            <text x="210" y="64" text-anchor="middle" font-weight="700">OctOS + model</text>
+            <text x="210" y="84" text-anchor="middle" font-size="12" opacity="0.8">Picks one subgoal</text>
+
+            <rect x="310" y="40" width="120" height="56" rx="5" fill="none" stroke="currentColor"/>
+            <text x="370" y="64" text-anchor="middle" font-weight="700">spec bridge</text>
+            <text x="370" y="84" text-anchor="middle" font-size="12" opacity="0.8">Safety tier cap</text>
+
+            <rect x="470" y="40" width="110" height="56" rx="5" fill="none" stroke="currentColor"/>
+            <text x="525" y="64" text-anchor="middle" font-weight="700">dora</text>
+            <text x="525" y="84" text-anchor="middle" font-size="12" opacity="0.8">dataflow</text>
+
+            <rect x="470" y="150" width="240" height="70" rx="5" fill="var(--run-soft)" stroke="var(--run)"/>
+            <text x="590" y="174" text-anchor="middle" font-weight="700">SO-101 vendor node</text>
+            <text x="590" y="194" text-anchor="middle" font-size="12" opacity="0.8">Checks joint range, TCP height ≥ 5 mm</text>
+            <text x="590" y="211" text-anchor="middle" font-size="12" opacity="0.8">Interpolation, tracking error ≤ 20°, arrival</text>
+
+            <rect x="150" y="160" width="250" height="50" rx="5" fill="none" stroke="currentColor"/>
+            <text x="275" y="182" text-anchor="middle" font-weight="700">Feetech STS3215 servo bus</text>
+            <text x="275" y="200" text-anchor="middle" font-size="12" opacity="0.8">or a simulation backend</text>
+
+            <line x1="110" y1="68" x2="148" y2="68" stroke="currentColor" marker-end="url(#a2)"/>
+            <line x1="270" y1="60" x2="308" y2="60" stroke="currentColor" marker-end="url(#a2)"/>
+            <text x="289" y="32" text-anchor="middle" font-size="11" opacity="0.75">MCP tools/call</text>
+            <line x1="430" y1="60" x2="468" y2="60" stroke="currentColor" marker-end="url(#a2)"/>
+            <text x="449" y="32" text-anchor="middle" font-size="11" opacity="0.75">cmd_request</text>
+            <line x1="545" y1="96" x2="545" y2="148" stroke="currentColor" marker-end="url(#a2)"/>
+            <line x1="470" y1="185" x2="402" y2="185" stroke="currentColor" marker-end="url(#a2)"/>
+            <text x="436" y="176" text-anchor="middle" font-size="11" opacity="0.75">Target pos.</text>
+
+            <!-- return path -->
+            <line x1="640" y1="148" x2="640" y2="114" stroke="var(--run)" stroke-dasharray="4 3"/>
+            <polyline points="640,114 640,112 230,112 230,98" fill="none" stroke="var(--run)" stroke-dasharray="4 3" marker-end="url(#a2)"/>
+            <text x="435" y="128" text-anchor="middle" font-size="11" fill="var(--run)">cmd_response · state · safety_event</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>Figure 2. Path of one action call. The model only decides “which action to take”. The parameters pass the bridge's safety tier cap and the vendor node's checks before they are written to the servos. Results and state return to the model along the dashed line and inform its next choice.</figcaption>
+    </figure>
+
+    <p>Every action has a safety tier: <code>observe</code> is read-only, <code>safe_motion</code> allows limited motion, <code>full_actuation</code> allows all actions, and <code>emergency_override</code> is reserved for emergency stop. The bridge's <code>MAX_ALLOWED_TIER</code> sets the highest tier the agent can call.</p>
+    <p>The vendor node is the last gate. Before it sends any motion, the SO-101 node uses forward kinematics to check the TCP height along the whole path, and refuses to execute if it falls below 5 mm above the table. During motion, if a joint lags its command by more than 20°, the arm stops where it is. If it cannot reach the target, it stops at its current position and reports, instead of continuing to push against an obstacle. That last rule came from a real-robot debugging session: the arm started from a wrong pose and its wrist pushed against an obstacle.</p>
+    <p>The physical connection still depends on drivers. so-arm101-dora-node ships its own Feetech STS3215 bus driver and LeRobot-format calibration. The same serial bus can also carry two arms and a three-wheel base, which together form the Nano dual-arm mobile platform.</p>
+  </section>
+
+  <section>
+    <h2><span class="no">03</span>How do the two loops connect?</h2>
+    <p><strong>The first is the execution loop:</strong> observe the environment, choose and execute an action, then observe again based on the result. AISLE's nano-household example is this loop. OctOS runs as a planning node inside dora and sends three camera images to the model. Each time, the model can pick only one subgoal from a whitelist, and its reply first goes through a format check. Navigation, grasping and placing are done by a local Rust controller. The safety node is the only node allowed to send commands. An independent verifier checks contact, a lift height of at least 4 cm, and whether the object is stable after placing.</p>
+    <p><strong>The second is the development loop:</strong> write a skill, run the evaluation, analyze the results, then revise. A coding agent (Claude Code or Codex) writes a new skill. AISLE evaluates it in lockstep simulation with frozen verifiers and held-out seeds, and it is registered after human review. Lockstep means that at every simulation step, the simulator waits until all nodes have processed that step's input. Results therefore do not depend on run speed and can be reproduced frame by frame.</p>
+
+    <figure>
+      <div class="fig-wrap">
+        <svg viewBox="0 0 720 300" role="img" aria-label="The two loops share the SPEC skill package in the middle. On the left, the execution loop consists of observation, OctOS picking a subgoal, skill execution and verification. On the right, the development loop consists of a coding agent writing a skill, AISLE lockstep evaluation, human review and registration.">
+          <defs>
+            <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+          </defs>
+          <g font-family="Noto Sans SC, sans-serif" font-size="13" fill="currentColor">
+            <text x="150" y="24" text-anchor="middle" font-weight="700" fill="var(--run)">Execution loop (always running)</text>
+            <text x="570" y="24" text-anchor="middle" font-weight="700" fill="var(--dev)">Development loop (on demand)</text>
+
+            <!-- run loop -->
+            <rect x="85" y="44" width="130" height="40" rx="5" fill="none" stroke="var(--run)"/>
+            <text x="150" y="69" text-anchor="middle">Camera observation</text>
+            <rect x="10" y="130" width="130" height="40" rx="5" fill="var(--run-soft)" stroke="var(--run)"/>
+            <text x="75" y="155" text-anchor="middle">Model picks subgoal</text>
+            <rect x="85" y="216" width="130" height="40" rx="5" fill="none" stroke="var(--run)"/>
+            <text x="150" y="241" text-anchor="middle">Verdict / state</text>
+            <path d="M85,72 C40,80 40,110 60,128" fill="none" stroke="var(--run)" marker-end="url(#a3)"/>
+            <path d="M60,172 C40,200 50,226 83,234" fill="none" stroke="var(--run)" marker-end="url(#a3)"/>
+            <path d="M215,236 C262,220 262,160 262,150" fill="none" stroke="var(--run)"/>
+            <path d="M262,140 C262,100 250,72 217,64" fill="none" stroke="var(--run)" marker-end="url(#a3)"/>
+            <line x1="140" y1="150" x2="278" y2="150" stroke="var(--run)" marker-end="url(#a3)"/>
+            <text x="208" y="142" text-anchor="middle" font-size="11" fill="var(--run)">Call skill</text>
+
+            <!-- shared core -->
+            <rect x="280" y="112" width="160" height="78" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.6"/>
+            <text x="360" y="140" text-anchor="middle" font-weight="700">SPEC skill package</text>
+            <text x="360" y="160" text-anchor="middle" font-size="12" opacity="0.8">SKILL.md + vendor node</text>
+            <text x="360" y="178" text-anchor="middle" font-size="12" opacity="0.8">Same code</text>
+
+            <!-- dev loop -->
+            <rect x="505" y="44" width="130" height="40" rx="5" fill="var(--dev-soft)" stroke="var(--dev)"/>
+            <text x="570" y="69" text-anchor="middle">Agent writes skill</text>
+            <rect x="580" y="130" width="130" height="40" rx="5" fill="none" stroke="var(--dev)"/>
+            <text x="645" y="155" text-anchor="middle">AISLE lockstep eval</text>
+            <rect x="505" y="216" width="130" height="40" rx="5" fill="none" stroke="var(--dev)"/>
+            <text x="570" y="241" text-anchor="middle">Review, register</text>
+            <path d="M635,72 C680,80 680,110 660,128" fill="none" stroke="var(--dev)" marker-end="url(#a3)"/>
+            <path d="M660,172 C680,200 670,226 637,234" fill="none" stroke="var(--dev)" marker-end="url(#a3)"/>
+            <line x1="505" y1="236" x2="442" y2="180" stroke="var(--dev)" marker-end="url(#a3)"/>
+            <text x="452" y="226" font-size="11" fill="var(--dev)">Publish</text>
+            <line x1="580" y1="150" x2="442" y2="150" stroke="var(--dev)" stroke-dasharray="4 3" marker-end="url(#a3)"/>
+            <text x="511" y="142" text-anchor="middle" font-size="11" fill="var(--dev)">Evaluates this code</text>
+            <path d="M600,128 C590,104 588,92 580,86" fill="none" stroke="var(--dev)" stroke-dasharray="4 3" marker-end="url(#a3)"/>
+            <text x="612" y="104" font-size="11" fill="var(--dev)">Video, failure cause</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>Figure 3. The two loops share the same SPEC skill package. The execution loop calls it. The development loop modifies it, evaluates it in lockstep simulation, and after review publishes it to the execution loop. The code under evaluation and the code that drives the real robot are the same code.</figcaption>
+    </figure>
+
+    <p>The two loops connect because <strong>what gets certified and what gets deployed are the same thing</strong>. To make this possible, AISLE added an adapter node. It puts the SO-101 vendor node used on the real robot into lockstep simulation unchanged, and only swaps the clock for simulation time and the communication for a lockstep node. Not one line of driver logic or safety rules changes. The planner reuses the grasp planning of AISLE's expert, but sends commands only through the SPEC action <code>move_to_joint_state</code> and never writes joints directly.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>SO-101 pill-box pick-and-place, Genesis simulation, seeds 0–9 run in sequence</th><th>AISLE expert controller</th><th>SPEC vendor node + planner</th></tr></thead>
+        <tbody>
+          <tr><td>Successful episodes</td><td class="num">10 / 10</td><td class="num">10 / 10</td></tr>
+          <tr><td>Mean time (simulation time)</td><td class="num">27.6 s</td><td class="num">30.2 s</td></tr>
+          <tr><td>Joint commands blocked by the safety layer</td><td class="num">—</td><td class="num">0 / 29806</td></tr>
+          <tr><td>Target not reached, aborted</td><td class="num">—</td><td class="num">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="meta">Each episode is 2–3 s slower, mainly because the vendor node waits for the arm to settle at each waypoint before it takes the next action. Measured on AISLE's lockstep SPEC evaluation.</p>
+
+    <p>What iterates here is the skills and control programs, not the model weights. Passing in simulation also does not mean passing on the real robot. Real friction, calibration error and camera conditions still have to be cleared on the real robot step by step: first a torque-off read-only run, then a supervised run, and finally production use.</p>
+  </section>
+
+  <section>
+    <h2><span class="no">04</span>How does this differ from Google's approach?</h2>
+    <p>Google's Antigravity Robotics Plugin has the agent <strong>write a control program</strong> for each task and iterate on it in simulation and on the real robot. Our runtime has the agent <strong>choose skills that are already certified</strong>, and leaves code writing to development time. The two approaches make different trade-offs:</p>
+    <div class="split">
+      <div>
+        <h3>Agent writes programs (Google)</h3>
+        <ul>
+          <li>New tasks need no pre-written skills, so it is flexible</li>
+          <li>Safety relies mainly on human supervision and perturbation evaluation</li>
+          <li>Fast development loop: a few minutes per round</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Agent picks skills (Dorobot)</h3>
+        <ul>
+          <li>Model output is bounded; behavior is auditable and reproducible</li>
+          <li>The safety node owns the command channel; verifiers accept results independently</li>
+          <li>A new task needs a skill developed first, then certified through evaluation</li>
+        </ul>
+      </div>
+    </div>
+    <p>We are more complete on safety constraints in the execution loop, on the evaluation system (frozen verifiers, held-out seeds, fault injection), and on data and training (Studio's collection, ACT training, closed-loop inference). Google has gone further on real perception, development-loop speed and scene generation.</p>
+
+    <h3>Progress and next steps</h3>
+    <div class="status">
+      <div class="st"><span class="pill done">Done</span><p>The skill specs are unified into one and collected in a single skills repo. The SO-101 vendor node is open source, and the real follower arm already runs over the serial port. What AISLE evaluates is the real-robot code itself (10/10).</p></div>
+      <div class="st"><span class="pill next">In progress</span><p>Real perception: hand-eye calibration of the top-down camera, plus a vision model for localization, to replace simulation ground truth. Then, in the same MCP session, grasp first in simulation and then on the real robot.</p></div>
+      <div class="st"><span class="pill next">Planned</span><p>Give the coding agent a “run simulation” MCP tool that returns video, success rate and failure reasons, to speed up the development loop. Package skills, calibration, localization and simulation tools into one installable plugin. Write certification results into the skill package, and check them at runtime before a skill is loaded.</p></div>
+    </div>
+    <p>To judge an embodied agent, it is not enough to check whether the model recognized an object or whether the arm moved once. What matters is whether task understanding, skill orchestration, physical execution and result verification together get done what the user asked for. We chose to make “verifiable” solid first, and then add the ability to “write its own programs” step by step.</p>
+  </section>
+
+  <section>
+    <h2><span class="no">05</span>Projects and key implementations</h2>
+    <ol class="refs">
+      <li>SO-101 vendor node (Apache 2.0): <a href="https://github.com/dorarobotics/so-arm101-dora-node" target="_blank" rel="noopener">github.com/dorarobotics/so-arm101-dora-node</a></li>
+      <li>AISLE evaluation and lockstep simulation: <a href="https://github.com/moxin-org/AISLE" target="_blank" rel="noopener">github.com/moxin-org/AISLE</a></li>
+      <li>Execution loop example: <a href="https://github.com/moxin-org/AISLE/tree/54e6d4769aa3eccfb218eac0a2b9eda0f855098a/examples/nano-household" target="_blank" rel="noopener">AISLE examples/nano-household</a></li>
+      <li>Agent host: <a href="https://github.com/octos-org/octos" target="_blank" rel="noopener">github.com/octos-org/octos</a></li>
+      <li>Dataflow runtime: <a href="https://github.com/dora-rs/dora" target="_blank" rel="noopener">github.com/dora-rs/dora</a></li>
+      <li>Workbench: <a href="https://github.com/dorobot-org/dorobot-studio" target="_blank" rel="noopener">github.com/dorobot-org/dorobot-studio</a></li>
+      <li>OctOS–dora bridge (early version; its skills have moved to the unified skills repo): <a href="https://github.com/dorarobotics/octos-dora-bridge" target="_blank" rel="noopener">github.com/dorarobotics/octos-dora-bridge</a></li>
+      <li>Compared against: <a href="https://github.com/google-deepmind/robotics-antigravity-plugin" target="_blank" rel="noopener">google-deepmind/robotics-antigravity-plugin</a> · <a href="https://mp.weixin.qq.com/s/nSzgPOt7YPSa0AGk8KP9dg" target="_blank" rel="noopener">article (Chinese)</a></li>
+    </ol>
+  </section>
+
+  <footer>
+    <div>Benchmark data from local runs in November 2026 (RTX 5090, Genesis CUDA).</div>
+  </footer>
+</div>
+</body>
+</html>

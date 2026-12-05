@@ -1,0 +1,141 @@
+{
+  "camera": "overhead",
+  "device": "/dev/v4l/by-id/usb-DSJ-250318-J_DSJ-2062-309-video-index0",
+  "image_size": [
+    1280,
+    720
+  ],
+  "model": "rational",
+  "model_selection": "simplest model within 5 % of the best held-out error",
+  "camera_matrix": [
+    [
+      683.5171436526199,
+      0.0,
+      649.2861262371723
+    ],
+    [
+      0.0,
+      681.6455710756354,
+      344.2927476297532
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "dist_coeffs": [
+    4.167189994924076,
+    3.179656441086998,
+    -0.001958842503824994,
+    0.0016765471513090656,
+    0.17126390166612243,
+    4.564604325678293,
+    4.86628680169474,
+    0.969941217773787,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "fx": 683.5171436526199,
+  "fy": 681.6455710756354,
+  "cx": 649.2861262371723,
+  "cy": 344.2927476297532,
+  "rms_reprojection_error_px": 0.4564,
+  "holdout_rms_px": 0.4755,
+  "target_rms_px": 0.5,
+  "passed": true,
+  "all_models_rms_px": {
+    "standard": 0.5074,
+    "rational": 0.4564,
+    "fisheye": 0.4703
+  },
+  "all_models_holdout_rms_px": {
+    "standard": 2.2134,
+    "rational": 0.4755,
+    "fisheye": 0.5026
+  },
+  "trusted_radius_px": 622.4,
+  "image_corner_radius_px": 750.2,
+  "fold_radius_px": null,
+  "views_used": 44,
+  "views_rejected": [],
+  "views_without_board": [],
+  "per_view_rms_px": {
+    "view_000.png": 0.2465,
+    "view_001.png": 0.3515,
+    "view_002.png": 0.4368,
+    "view_003.png": 0.2893,
+    "view_004.png": 0.4088,
+    "view_005.png": 0.5882,
+    "view_006.png": 0.6621,
+    "view_007.png": 0.7315,
+    "view_008.png": 0.6408,
+    "view_009.png": 0.66,
+    "view_010.png": 0.6523,
+    "view_011.png": 0.5276,
+    "view_012.png": 0.683,
+    "view_013.png": 0.6617,
+    "view_014.png": 0.4494,
+    "view_015.png": 0.2912,
+    "view_016.png": 0.2755,
+    "view_017.png": 0.4655,
+    "view_018.png": 0.4171,
+    "view_019.png": 0.2658,
+    "view_020.png": 0.2497,
+    "view_021.png": 0.4521,
+    "view_022.png": 0.6629,
+    "view_023.png": 0.4836,
+    "view_024.png": 0.4029,
+    "view_025.png": 0.2985,
+    "view_026.png": 0.2688,
+    "view_027.png": 0.3505,
+    "view_028.png": 0.5102,
+    "view_029.png": 0.5776,
+    "view_030.png": 0.2523,
+    "view_031.png": 0.3924,
+    "view_032.png": 0.4529,
+    "view_033.png": 0.2275,
+    "view_034.png": 0.6387,
+    "view_035.png": 0.4665,
+    "view_036.png": 0.5018,
+    "view_037.png": 0.4594,
+    "view_038.png": 0.2957,
+    "view_039.png": 0.1961,
+    "view_040.png": 0.2824,
+    "view_041.png": 0.2362,
+    "view_042.png": 0.2331,
+    "view_043.png": 0.2904
+  },
+  "corner_coverage": 0.938,
+  "pattern": {
+    "inner_corners": [
+      9,
+      6
+    ],
+    "square_mm": 25.0
+  },
+  "capture": {
+    "device": "/dev/video3",
+    "device_path": "/dev/v4l/by-id/usb-DSJ-250318-J_DSJ-2062-309-video-index0",
+    "image_size": [
+      1280,
+      720
+    ],
+    "fourcc": "MJPG",
+    "controls": {
+      "auto_exposure": "1 (Manual Mode)",
+      "exposure_time_absolute": "20"
+    },
+    "pattern_inner_corners": [
+      9,
+      6
+    ],
+    "started": "2026-11-25T17:30:20-08:00"
+  },
+  "opencv_version": "4.5.4",
+  "created": "2026-11-25T18:02:24-08:00"
+}

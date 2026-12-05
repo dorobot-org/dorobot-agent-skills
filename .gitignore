@@ -1,0 +1,2 @@
+# Downloaded papers stay local: keep the source link in the list instead.
+training/02-papers/pdf/*.pdf

@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dorobot × Antigravity Comparison</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+/* Layout: single reading column (~72ch) with wide tables allowed to scroll; layer stack diagram + capability matrix with status chips */
+:root {
+  --bg: #f6f7f8;
+  --surface: #ffffff;
+  --fg: #1b2127;
+  --muted: #5b6672;
+  --line: #dde2e7;
+  --accent: #1f6f8b;
+  --accent-soft: #e3f0f5;
+  --gap-big: #b3412e;   --gap-big-bg: #fbe9e5;
+  --gap-mid: #9a6a00;   --gap-mid-bg: #fbf1d9;
+  --gap-small: #4f6b2a; --gap-small-bg: #ecf3e1;
+  --lead: #1f6f8b;      --lead-bg: #e3f0f5;
+  --font-body: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-head: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161a; --surface: #1a2026; --fg: #e3e8ec; --muted: #98a4ae; --line: #2c343c;
+    --accent: #6cb8d4; --accent-soft: #1c3440;
+    --gap-big: #f08a75; --gap-big-bg: #3a221d;
+    --gap-mid: #e0b452; --gap-mid-bg: #352c17;
+    --gap-small: #a6c97a; --gap-small-bg: #25301a;
+    --lead: #6cb8d4; --lead-bg: #1c3440;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161a; --surface: #1a2026; --fg: #e3e8ec; --muted: #98a4ae; --line: #2c343c;
+  --accent: #6cb8d4; --accent-soft: #1c3440;
+  --gap-big: #f08a75; --gap-big-bg: #3a221d;
+  --gap-mid: #e0b452; --gap-mid-bg: #352c17;
+  --gap-small: #a6c97a; --gap-small-bg: #25301a;
+  --lead: #6cb8d4; --lead-bg: #1c3440;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.7; }
+.page { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 64px; display: grid; gap: 48px; }
+.prose { max-width: 72ch; }
+h1, h2, h3 { font-family: var(--font-head); text-wrap: balance; margin: 0; line-height: 1.3; }
+h1 { font-size: clamp(26px, 4vw, 34px); font-weight: 600; letter-spacing: -0.01em; }
+h2 { font-size: 21px; font-weight: 600; }
+h3 { font-size: 16px; font-weight: 600; }
+p { margin: 0; }
+section { display: grid; gap: 16px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.meta { color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+code, .mono { font-family: var(--font-mono); font-size: 0.88em; }
+code { background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+header { display: grid; gap: 14px; }
+.verdict { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: 18px 20px; display: grid; gap: 10px; }
+.verdict strong { font-weight: 600; }
+
+/* Corrections list */
+.fixes { display: grid; gap: 8px; }
+.fix { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; font-size: 14px; }
+.fix > div { padding: 10px 14px; min-width: 0; display: grid; gap: 4px; align-content: start; }
+.fix .was { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--gap-big); text-decoration-thickness: 1px; }
+.fix .now { border-left: 1px dashed var(--line); }
+
+/* Layer stack */
+.stack { display: grid; gap: 8px; }
+.layer { display: grid; grid-template-columns: 150px 1fr 1fr; gap: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); overflow: hidden; }
+.layer > div { padding: 12px 14px; min-width: 0; }
+.layer .name { background: var(--accent-soft); font-weight: 600; font-size: 14px; display: grid; align-content: center; gap: 2px; }
+.layer .name small { font-weight: 400; color: var(--muted); font-size: 12px; }
+.layer .g, .layer .d { display: grid; gap: 6px; align-content: start; font-size: 14px; }
+.layer .d { border-left: 1px dashed var(--line); }
+.col-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.stack-head { display: grid; grid-template-columns: 150px 1fr 1fr; padding: 0 1px; }
+.stack-head span { padding: 0 14px; }
+.state { font-size: 13px; color: var(--muted); }
+
+/* Tables */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 780px; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+th { font-weight: 600; font-size: 12px; color: var(--muted); letter-spacing: 0.04em; background: var(--bg); }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+td:last-child { white-space: nowrap; }
+td .changed { display: inline-block; font-size: 11px; font-family: var(--font-mono); color: var(--accent); margin-left: 4px; }
+
+.chip { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; line-height: 1.6; white-space: nowrap; }
+.chip.big { color: var(--gap-big); background: var(--gap-big-bg); }
+.chip.mid { color: var(--gap-mid); background: var(--gap-mid-bg); }
+.chip.small { color: var(--gap-small); background: var(--gap-small-bg); }
+.chip.lead { color: var(--lead); background: var(--lead-bg); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 13px; color: var(--muted); align-items: center; }
+
+/* Two approaches */
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.item { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+.item p, .item li { font-size: 14px; color: var(--muted); }
+.item ul { margin: 0; padding-left: 1.2em; display: grid; gap: 3px; }
+
+/* Roadmap */
+.road { display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 56px 1fr; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; }
+.prio { font-family: var(--font-mono); font-weight: 500; font-size: 14px; color: var(--accent); padding-top: 1px; }
+.step > div { display: grid; gap: 6px; min-width: 0; }
+.step ul { margin: 0; padding-left: 1.2em; color: var(--muted); font-size: 14px; display: grid; gap: 3px; }
+.done-when { font-size: 13px; color: var(--muted); }
+.done-when strong { color: var(--fg); font-weight: 600; }
+
+ul.plain { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+footer { border-top: 1px solid var(--line); padding-top: 20px; display: grid; gap: 8px; font-size: 13px; color: var(--muted); }
+
+@media (max-width: 720px) {
+  .layer, .stack-head, .fix { grid-template-columns: 1fr; }
+  .stack-head { display: none; }
+  .layer .d, .fix .now { border-left: 0; border-top: 1px dashed var(--line); }
+  .layer .g::before { content: "Google"; }
+  .layer .d::before { content: "Dorobot stack"; }
+  .layer .g::before, .layer .d::before { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .grid2 { grid-template-columns: 1fr; }
+}
+</style>
+<style>body { margin: 0; padding: 0; } img { max-width: 100%; }</style>
+</head>
+<body>
+
+<div class="page">
+  <header>
+    <div class="eyebrow">Embodied agent · Gap analysis</div>
+    <h1>Dorobot software stack vs. Google Antigravity Robotics Plugin</h1>
+    <div class="meta">
+      <span>November 2026</span>
+      <span>Compared: dorobot-studio, AISLE, OctOS, octos-dora-bridge, octos-robot-skills</span>
+    </div>
+    <div class="verdict prose">
+      <p><strong>Conclusion: we already have the execution loop and skill packaging, and they run end to end in simulation. The real gaps are in real-robot support, perception, and the "agent writes code" development loop.</strong></p>
+      <p>Google's approach has two loops. We already implement the <strong>execution loop</strong> (the large model picks subgoals in the slow loop, a local controller executes them in the fast loop) in AISLE's nano-household example. OctOS runs as a dora planner node and sends three camera images to DeepSeek. The model only picks bounded subgoals. Rust code handles navigation, grasping and placing locally. The guard is the only node that can send commands, and an independent verifier checks the result. Skills also follow a single spec: robot nodes follow SPEC-VENDOR-NODE-V1 and are exposed as HTTP tools and MCP tools through <code>octos_spec_bridge</code>, so dora, the OctOS CLI, and MCP clients such as Claude can all call them. The development side already works as "Claude Code / Codex writes a skill → AISLE certifies it → human review → registration".</p>
+      <p>What is still missing: the repos have no real-robot backend code for the arm yet. Object positions come from simulation ground truth or from color plus depth; there is no hand-eye calibration and no VLM localization. What AISLE certifies (AISLE's own dora node format) and what the runtime deploys (SPEC skills) are not the same thing.</p>
+    </div>
+  </header>
+
+  <section>
+    <h2>Layer-by-layer mapping</h2>
+    <div class="stack">
+      <div class="stack-head"><span></span><span class="col-label">Google</span><span class="col-label">Dorobot stack today</span></div>
+      <div class="layer">
+        <div class="name">Model<small>Understanding, spatial reasoning, coding</small></div>
+        <div class="g"><span>Gemini 4 Hydrogen: understands instructions and images, spatial reasoning, planning, writes and edits code</span></div>
+        <div class="d"><span>OctOS supports a dozen or so model providers; nano-household uses <code>deepseek-flash</code> to view three camera images and pick subgoals; the bridge example uses Ollama <code>qwen3:8b</code></span><span class="state"><span class="chip mid">Partial</span> The model uses images only for decisions; it does not output 3D object coordinates</span></div>
+      </div>
+      <div class="layer">
+        <div class="name">Agent host<small>Tool calls, sub-agents</small></div>
+        <div class="g"><span>Antigravity: accesses files, runs commands, calls tools, coordinates sub-agents, reviews results</span></div>
+        <div class="d"><span>Runtime host: OctOS (plugin lifecycle, calls <code>main</code> per invocation); any MCP client can also drive the robot through the bridge's <code>/mcp</code>. Development host: AISLE's <code>campaign.py</code> drives Claude Code / Codex</span><span class="state"><span class="chip small">Mostly in place</span> Both kinds of host exist and the development flow is in use; certification results do not yet feed into runtime skill loading</span></div>
+      </div>
+      <div class="layer">
+        <div class="name">Robot skills<small>Instructions + scripts + device interfaces</small></div>
+        <div class="g"><span>Robotics Plugin: 18 skills, <code>SKILL.md</code> + scripts</span></div>
+        <div class="d"><span>One spec: actions of a SPEC-VENDOR-NODE-V1 node automatically become bridge tools; <code>SKILL.md</code> describes the lifecycle and how to operate it; add <code>manifest.json</code> + <code>main</code> when higher-level actions are needed (e.g. SO-101's <code>pick_at</code>). Covers SO-101, LeKiwi, reBot, UR5e, D1, X2, A2, G1, TurtleBot3 and more</span><span class="state"><span class="chip small">Aligned</span> The exception is AISLE's <code>skill.yaml</code> and Nano subgoals, which do not use SPEC</span></div>
+      </div>
+      <div class="layer">
+        <div class="name">Execution layer<small>Control programs, sim, hardware</small></div>
+        <div class="g"><span>Local controllers, MuJoCo, SO-101 / YAM / FR3 hardware</span></div>
+        <div class="d"><span>Unified node protocol SPEC-VENDOR-NODE-V1; dora-moveit2 for planning and IK; Nano Rust navigation, URDF IK, guard, verifier; simulation in MuJoCo (bridge), Nexus (Studio / AISLE), Genesis (AISLE)</span><span class="state"><span class="chip big">No real robot</span> Solid on the simulation side; no real-robot backend for the arm yet</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Capability-by-capability comparison</h2>
+    <div class="legend">
+      <span class="chip big">Large</span>Missing or docs only
+      <span class="chip mid">Medium</span>Prototype or sim only
+      <span class="chip small">Small</span>In place, needs integration
+      <span class="chip lead">We lead</span>We are stronger
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Capability</th><th>Google</th><th>Dorobot stack</th><th>Gap</th></tr></thead>
+        <tbody>
+          <tr><td>Skill packaging</td><td><code>SKILL.md</code> + scripts</td><td>Single SPEC spec: node <code>plugin.yaml</code> + bridge tools + <code>SKILL.md</code>, optional <code>manifest.json</code> + <code>main</code>; callable from dora, the OctOS CLI and MCP clients; safety tiers via <code>MAX_ALLOWED_TIER</code>. Note: the bridge copy in octos-dora-bridge lacks <code>mcp_server.py</code>; only the copy in octos-robot-skills has <code>/mcp</code></td><td><span class="chip small">Small</span></td></tr>
+          <tr><td>Execution loop</td><td>Model in the slow loop, local controller in the fast loop (FR3 runs a separate high-rate process)</td><td>nano-household: the OctOS planner node picks one whitelisted subgoal at a time, and <code>contract.rs</code> validates the reply; the guard owns the command channel; the verifier checks contact, lift ≥ 4 cm, stability after placing, and other conditions</td><td><span class="chip lead">We lead</span></td></tr>
+          <tr><td>Hardware integration</td><td>Staged bring-up of SO-101, YAM, FR3</td><td>dorobot2 plus Studio's SO-100/101 calibration; octos-robot-skills has real-robot SDK nodes for D1, X2 and others, but no record of real-robot runs</td><td><span class="chip mid">Medium</span></td></tr>
+          <tr><td>Shared sim/real controller</td><td>Unified DeviceLayer (SO-101, YAM)</td><td>SPEC-VENDOR-NODE-V1 keeps skills unchanged between simulation and hardware. lekiwi-dora-node (SO-ARM100 + three-wheel base) is already a SPEC node, but the repo only has a MuJoCo backend, and the design doc lists hardware as out of scope; SO-101's <code>rebot-hw-dora-node</code> has only config and descriptions</td><td><span class="chip big">Core</span></td></tr>
+          <tr><td>Hand-eye calibration</td><td><code>so101-calibration</code></td><td>None</td><td><span class="chip big">Large</span></td></tr>
+          <tr><td>VLM object localization</td><td><code>rgb-object-localization</code></td><td>The SO-101 skill's <code>get_object_position</code> reads simulation ground truth directly (<code>ball_state.py</code>); Nano uses color segmentation plus depth</td><td><span class="chip big">Large</span></td></tr>
+          <tr><td>Motion planning / IK</td><td><code>motion-planning</code>, <code>i2rt-yam-ik</code></td><td>dora-moveit2 (planning, differential-evolution IK); Nano <code>kinematics.rs</code>; AISLE <code>ik_trajectory.py</code></td><td><span class="chip small">Small</span></td></tr>
+          <tr><td>Visual servoing</td><td><code>visual-servoing</code> (IBVS)</td><td>PEAR: a vision model outputs bounded pose deltas; the pipeline was validated in simulation with a stand-in model</td><td><span class="chip mid">Medium</span></td></tr>
+          <tr><td>Sim scene building</td><td>Agent generates MJCF, Blender builds assets</td><td>All scenes are hand-written: MuJoCo XML, Nexus JSON, <code>furnishings.json</code></td><td><span class="chip big">Large</span></td></tr>
+          <tr><td>Development loop</td><td>Agent writes controller → sim → watches video → revises</td><td>Development time: Claude Code / Codex writes a skill → AISLE certifies it (<code>min_pass_rate</code>) → human review → registration; already in use. At runtime the model deliberately only picks existing skills. Gap: AISLE nodes are certified, SPEC skills are deployed, and the two are not bound together</td><td><span class="chip mid">Medium</span></td></tr>
+          <tr><td>Perturbation evaluation</td><td><code>sim2real-gauntlet</code> T0–T4</td><td>AISLE: frozen verifier, held-out seeds, fault injection, evalcard, skill pass-rate threshold</td><td><span class="chip lead">We lead</span></td></tr>
+          <tr><td>Data and training</td><td>Not covered</td><td>Studio: LeRobot capture → review → ACT training → Nexus closed-loop inference; AISLE: demo dataset export with provenance</td><td><span class="chip lead">We lead</span></td></tr>
+          <tr><td>Workbench UI</td><td>MuJoCo Studio side panel</td><td>Studio can already preview and replay AISLE runs live; missing a panel for agent decision logs and verifier results</td><td><span class="chip mid">Medium</span></td></tr>
+          <tr><td>Real-robot validation</td><td>Real-robot demos on SO-101, YAM, FR3</td><td>Only SO-101 teleoperation Live mirror has been validated on hardware; AISLE, the bridge and Nano all state that they have not driven a real robot</td><td><span class="chip big">Large</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Two agent approaches</h2>
+    <div class="grid2">
+      <div class="item">
+        <h3>Google: the agent writes programs</h3>
+        <ul>
+          <li>The agent generates a control program for each task and iterates on it in simulation and on hardware</li>
+          <li>Flexible: new tasks do not need pre-written skills</li>
+          <li>Safety relies on human supervision and gauntlet evaluation</li>
+        </ul>
+      </div>
+      <div class="item">
+        <h3>Us: the agent picks skills</h3>
+        <ul>
+          <li>At runtime the model can only pick bounded subgoals from a whitelist; it does not generate code</li>
+          <li>Auditable and reproducible, with clear safety boundaries</li>
+          <li>A new task needs a matching skill first; extension depends on manual development</li>
+        </ul>
+      </div>
+    </div>
+    <p class="prose">The team is already combining the two: at <strong>development time</strong>, Claude Code / Codex writes new skills, which are registered after AISLE certification and human review; at <strong>runtime</strong>, only existing skills are picked. The next step is to make "what was certified" and "what is deployed" the same SPEC skill package; see roadmap P1.</p>
+  </section>
+
+  <section>
+    <h2>Roadmap</h2>
+    <div class="road">
+      <div class="step"><div class="prio">P0</div><div>
+        <h3>Real-robot backend for the arm (starting with LeKiwi)</h3>
+        <p>lekiwi-dora-node is already a SPEC node, and the sim backend talks to the node only through two topics: <code>joint_positions</code> / <code>control</code>. Add a real-robot backend node to replace <code>mujoco_sim</code>. Internally it reuses LeRobot's LeKiwi driver or the Feetech driver that dorobot2 has already validated on hardware, and handles unit conversion between radians and servo ticks, and for the base between m/s and deg/s. The bridge, skills and MCP calls stay the same. Also add what hardware needs: an automatic heartbeat, a timeout when sensor data stops (today the timeout is only checked when <code>joint_positions</code> arrives), and an estop release action.</p>
+        <p class="done-when"><strong>Done when:</strong> in the same MCP session, with the same set of actions and only the backend node swapped in the dataflow, the real robot completes movement and grasping, on video.</p>
+      </div></div>
+      <div class="step"><div class="prio">P0</div><div>
+        <h3>Replace simulation ground truth with real perception</h3>
+        <p>Port Google's <code>so101-calibration</code> (hand-eye calibration) and <code>rgb-object-localization</code> (Apache 2.0), and implement a real-robot version of <code>get_object_position</code>; the VLM can be Qwen-VL, a DeepSeek vision model or Gemini. Simulation ground truth is kept only for the verifier, continuing AISLE's ground-truth isolation.</p>
+        <p class="done-when"><strong>Done when:</strong> the real robot locates the target with a camera, with error within the grasp tolerance; in simulation the same code reads rendered images instead of ground truth.</p>
+      </div></div>
+      <div class="step"><div class="prio">P1</div><div>
+        <h3>Deploy what you certify</h3>
+        <ul>
+          <li><strong>Certify the SPEC skill package:</strong> the AISLE harness runs evaluations by driving the SPEC node's sim backend through the bridge / MCP, using the same call path as the runtime</li>
+          <li><strong>Put the certificate in the skill package:</strong> add certification info to the <code>SKILL.md</code> header, including skill and node version hashes, sim backend, seed set, pass rate, evalcard path and reviewer; any version change requires recertification</li>
+          <li><strong>Runtime check:</strong> the bridge or OctOS checks the certificate when loading a skill; uncertified skills can only run at the sandbox safety tier, using the existing <code>required_safety_tier</code> / <code>MAX_ALLOWED_TIER</code></li>
+          <li><strong>Certification bar:</strong> held-out seed pass rate; tiered perturbations (pose, friction, mass, noise, pushes, camera freeze, gripper failure; the skill must abort on faults); zero collisions; skills must not read simulation ground truth, so for example today's <code>get_object_position</code> reading <code>BALL_URL</code> should fail</li>
+          <li><strong>Staged hardware release:</strong> sim certification → torque-off read-only shadow run → supervised real robot → production, with video and measurements for each stage kept in Studio</li>
+          <li><strong>Development tooling:</strong> give Claude Code / Codex a "run in sim" MCP tool that returns video and measurements; borrow the staged scripts and video review from Google's <code>iteration</code> skill</li>
+        </ul>
+      </div></div>
+      <div class="step"><div class="prio">P1</div><div>
+        <h3>Close the spec exceptions and forks</h3>
+        <ul>
+          <li>Expose AISLE's Nano subgoals and <code>skill.yaml</code> nodes as SPEC actions too, and have the OctOS planner node call them through the bridge</li>
+          <li>octos-dora-bridge and octos-robot-skills each have a copy of <code>octos_spec_bridge</code> with the same version number, but only the latter has <code>/mcp</code>; the ff-navi, agibot-a2 and unitree-g1 skills are also duplicated in both places. Keep one source</li>
+        </ul>
+      </div></div>
+      <div class="step"><div class="prio">P2</div><div>
+        <h3>Fine alignment</h3>
+        <p>Wrist-camera visual servoing: in the short term, port Google's IBVS as a pre-grasp alignment skill; in the long term, evaluate PEAR's delta control.</p>
+      </div></div>
+      <div class="step"><div class="prio">P2</div><div>
+        <h3>Agent panel in Studio</h3>
+        <p>Show each planning request and model reply, the <code>household-result.json</code> verifier result and the evalcard; connect the host evaluation page's <code>EvalState</code> to the AISLE verifier.</p>
+      </div></div>
+      <div class="step"><div class="prio">P3</div><div>
+        <h3>Agent-generated scenes</h3>
+        <p>Have the agent generate Nexus scene JSON and <code>furnishings.json</code> / <code>stations.json</code> from photos or text, and use AISLE preflight for static and physics checks.</p>
+      </div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Notes</h2>
+    <ul class="plain prose">
+      <li>The dorobot-studio repo does not contain OctOS; the "Octo" in that repo is a Makepad fork maintained by OctoSense. The nano-household example pins Studio <code>de6ba8d</code> (already included in the current main) and <code>octos-org/octos@5fb009a</code>.</li>
+      <li>nano-household's offline tests only verify the planning loop with a local HTTP fixture; no verifier result from a live run has been committed to the repo yet.</li>
+      <li>The AISLE research pause (ADR-66) is still in effect; ADR-71 only lifts it for the spec changes it lists.</li>
+      <li>The article also points out the limits of Google's approach: passing in simulation does not mean passing on hardware, and iteration changes the program, not the model.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <div>Sources: <a href="https://mp.weixin.qq.com/s/nSzgPOt7YPSa0AGk8KP9dg" target="_blank" rel="noopener">“Google open-sources an embodied agent solution” (WeChat article)</a> · <a href="https://github.com/google-deepmind/robotics-antigravity-plugin" target="_blank" rel="noopener">google-deepmind/robotics-antigravity-plugin</a> · <a href="https://github.com/moxin-org/AISLE/tree/54e6d4769aa3eccfb218eac0a2b9eda0f855098a/examples/nano-household" target="_blank" rel="noopener">AISLE nano-household</a></div>
+    <div class="mono">dorobot-studio 8ff8c32 · AISLE dbd34a7 · octos-dora-bridge d3a66e1 · octos-robot-skills 7f29fc6 · lekiwi-dora-node e99ccbf · agibot-d1-dora-node bfb2bae · octos c0461b5a</div>
+  </footer>
+</div>
+
+</body></html>

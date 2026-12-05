@@ -1,0 +1,125 @@
+{
+  "camera": "wrist",
+  "device": "/dev/v4l/by-id/usb-Sonix_Technology_Co.__Ltd._USB2.0_CAM1_USB2.0_CAM1-video-index0",
+  "image_size": [
+    1280,
+    720
+  ],
+  "model": "standard",
+  "model_selection": "simplest model within 5 % of the best held-out error",
+  "camera_matrix": [
+    [
+      511.37266650338063,
+      0.0,
+      647.5488326746813
+    ],
+    [
+      0.0,
+      505.4173636596911,
+      356.4126865472738
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "dist_coeffs": [
+    0.06327709387602183,
+    -0.10245377248201218,
+    7.499027866966411e-05,
+    -0.0012504882518893437,
+    0.029443684224031215
+  ],
+  "fx": 511.37266650338063,
+  "fy": 505.4173636596911,
+  "cx": 647.5488326746813,
+  "cy": 356.4126865472738,
+  "rms_reprojection_error_px": 0.263,
+  "holdout_rms_px": 0.2826,
+  "target_rms_px": 0.5,
+  "passed": true,
+  "all_models_rms_px": {
+    "standard": 0.263,
+    "rational": 0.2613,
+    "fisheye": 0.2622
+  },
+  "all_models_holdout_rms_px": {
+    "standard": 0.2826,
+    "rational": 0.2841,
+    "fisheye": 0.2796
+  },
+  "trusted_radius_px": 585.7,
+  "image_corner_radius_px": 742.6,
+  "fold_radius_px": null,
+  "views_used": 40,
+  "views_rejected": [],
+  "views_without_board": [],
+  "per_view_rms_px": {
+    "view_000.png": 0.332,
+    "view_001.png": 0.197,
+    "view_002.png": 0.2798,
+    "view_003.png": 0.3268,
+    "view_004.png": 0.3005,
+    "view_005.png": 0.3879,
+    "view_006.png": 0.1422,
+    "view_007.png": 0.1803,
+    "view_008.png": 0.1725,
+    "view_009.png": 0.1751,
+    "view_010.png": 0.3328,
+    "view_011.png": 0.2482,
+    "view_012.png": 0.1589,
+    "view_013.png": 0.1994,
+    "view_014.png": 0.2408,
+    "view_015.png": 0.2098,
+    "view_016.png": 0.1161,
+    "view_017.png": 0.1293,
+    "view_018.png": 0.1115,
+    "view_019.png": 0.1626,
+    "view_020.png": 0.1526,
+    "view_021.png": 0.2535,
+    "view_022.png": 0.1766,
+    "view_023.png": 0.2694,
+    "view_024.png": 0.291,
+    "view_025.png": 0.4027,
+    "view_026.png": 0.3212,
+    "view_027.png": 0.3019,
+    "view_028.png": 0.2593,
+    "view_029.png": 0.285,
+    "view_030.png": 0.2699,
+    "view_031.png": 0.2538,
+    "view_032.png": 0.1499,
+    "view_033.png": 0.1084,
+    "view_034.png": 0.3844,
+    "view_035.png": 0.3754,
+    "view_036.png": 0.4383,
+    "view_037.png": 0.3088,
+    "view_038.png": 0.3379,
+    "view_039.png": 0.1645
+  },
+  "corner_coverage": 0.688,
+  "pattern": {
+    "inner_corners": [
+      9,
+      6
+    ],
+    "square_mm": 25.0
+  },
+  "capture": {
+    "device": "/dev/video0",
+    "device_path": "/dev/v4l/by-id/usb-Sonix_Technology_Co.__Ltd._USB2.0_CAM1_USB2.0_CAM1-video-index0",
+    "image_size": [
+      1280,
+      720
+    ],
+    "fourcc": "MJPG",
+    "controls": {},
+    "pattern_inner_corners": [
+      9,
+      6
+    ],
+    "started": "2026-11-25T17:43:06-08:00"
+  },
+  "opencv_version": "4.5.4",
+  "created": "2026-11-25T18:03:34-08:00"
+}
