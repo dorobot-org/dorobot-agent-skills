@@ -1416,10 +1416,17 @@ Review held both (#14 depends on #13: merge #13 first, then rebase #14). #13 reb
 
 - **4/4 picks** (gripper 17 % each time). The cube lands square to the jaws, which turn with the pan between pick and place (run 3 landed turned ~20° to the table). Placements mean 5.6 mm, about 3 mm worse than a square cube (2.8 mm, 5.87): squaring slides the cube in the jaws. Near the folded arm (runs 2, 3) the colour blob was clipped by the arm box or hidden by the wrist; the name lookup was used.
 
+
+### 5.90 place_at checks that the target is clear (2026-12-05)
+
+- **Skills [#24](https://github.com/dorarobotics/octos-robot-skills/pull/24)** (`gary/so-arm101-place-clear`, stacked on #22): before the dry run and again before the go, `place_at` shows the vision model the frame with a circle around the target and asks whether it is table (4 cm; flat marks do not count) or, with `onto`, inside that object clear of its rim (2.7 cm). Blocked, no usable answer, a failed check or an unverified camera refuse before moving; `check_clear: false` skips; no camera, nothing to check. `locate_object.py --clear-at`, `pixel_of`, `vision_locate.ask_clear`, `object_position.camera_place_clear`, `main._place_clear`. 19 mutants caught; CI mirror 673 + 156.
+- **Real camera, no motion** (nothing held, so a pass ends in "nothing is held"; `data/place_clear_check.csv`): the orange stickers were first called objects (prompt fixed, `d70ac78`); the 4 cm circle refused the plate centre even with `onto` (2.7 cm for `onto`, `d9641d6`); then: rim refused, plate without `onto` refused, by the cube refused, table passed, plate centre with `onto` passed. It also caught a plate lookup 25 mm off (the circle reached the sloped edge); fresh lookups agreed with a red-blob centroid within 2 px.
+- **Idea:** refine a named object's pixel with the colour blob under it (the plate's red centroid matched Claude within 2 px when Claude was right).
+
 ---
 
 ## 6. Next steps
 
 1. Merge remaining open PRs (`octos-robot-skills` #21 and #22, `moxin-org/AISLE` #664).
-2. Real-robot robustness sweep: positions done (5.87: 8/8 picks, 7/8 placements within 4.3 mm); still to do: a clear-target check, rotated objects, varied object sizes, the `(0.25, 0.04)` placement bias, and alternate plate positions.
+2. Real-robot robustness sweep: positions (5.87), plate positions and bias (5.88), turned cube (5.89) and a clear-target check (5.90) done; still to do: rotated objects, varied object sizes, the `(0.25, 0.04)` placement bias, and alternate plate positions.
 3. Optional Phase 5: train and evaluate an ACT imitation-learning policy in Nexus simulation against the classical `pick_at` baseline.
