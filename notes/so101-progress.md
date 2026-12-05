@@ -1428,5 +1428,5 @@ Review held both (#14 depends on #13: merge #13 first, then rebase #14). #13 reb
 ## 6. Next steps
 
 1. Merge remaining open PRs (`octos-robot-skills` #21 and #22, `moxin-org/AISLE` #664).
-2. Real-robot robustness sweep: positions (5.87), plate positions and bias (5.88), turned cube (5.89) and a clear-target check (5.90) done; still to do: rotated objects, varied object sizes, the `(0.25, 0.04)` placement bias, and alternate plate positions.
+2. Real-robot robustness sweep: positions (5.87), plate positions and bias (5.88), turned cube (5.89) and a clear-target check (5.90) done; still to do: other object sizes (the close goal and width are measured for the 3 cm cube only).
 3. Optional Phase 5: train and evaluate an ACT imitation-learning policy in Nexus simulation against the classical `pick_at` baseline.
