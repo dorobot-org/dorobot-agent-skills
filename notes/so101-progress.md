@@ -1368,10 +1368,33 @@ Review held both (#14 depends on #13: merge #13 first, then rebase #14). #13 reb
 - The node checkout is back on `main` (the bridge's skills import the planner from it).
 - **Merged (squash):** skills #23 (`5f0169d`), node #16 (`71a8e3a`), #17 (`dc90e8c`), #18 (`3914886`). Node checkout fast-forwarded to `3914886` (385 passed); integration branch merged `upstream/main` (`caf8be8`); skill tests against the merged node 171 passed. Bridge restarted on them (log `stage5/bridge_so_arm101_merged.log`); `get_joint_state` now carries `faults` (empty at rest).
 
+
+- **Merged by Bob (squash):** skills #23 (`5f0169d`), node #16 (`71a8e3a`), #17 (`dc90e8c`), #18 (`3914886`). Node checkout fast-forwarded to `3914886` (385 passed); `local/demo-integration` merged upstream main (`caf8be8`); skill tests against the merged node 171 passed. Bridge restarted on them (log `stage5/bridge_so_arm101_merged.log`); `get_joint_state` now carries `faults` (empty at rest).
+
+### 5.87 Robustness 1: eight table positions (2026-12-04/05)
+
+- **Plan:** 8 targets inside the camera's search area with at least ~40 px margin and clear of the folded-arm box (projected through the calibration); the whole chain checked offline with the fake node first. The arm carries the cube from each target to the next (each round = one pick and one place). The user may answer "c" for confirm.
+- **Results** (`intern_report_material/data/robustness_positions.csv`, chart 03):
+
+| Round | Pick from (m) | Place at (m) | Landed (m) | Error (mm) |
+|---|---|---|---|---|
+| 1 | (0.224, −0.081) | (0.16, −0.10) | (0.1625, −0.1026) | 3.6 |
+| 2 | (0.163, −0.103) | (0.26, −0.06) | (0.2602, −0.0579) | 2.1 |
+| 3 | (0.260, −0.058) | (0.21, −0.11) | (0.2112, −0.1108) | 1.4 |
+| 4 | (0.211, −0.111) | (0.26, 0.03) | (0.274, 0.062) | 35.4: on the rim of the red plate left on the table |
+| 5 | (0.252, 0.060) | (0.18, 0.06) | (0.1802, 0.0634) | 3.4 |
+| 6 | (0.180, 0.063) | (0.25, −0.01) | (0.2541, −0.0087) | 4.3 |
+| 7 | (0.254, −0.009) | (0.20, −0.09) | (0.2030, −0.0916) | 3.4 |
+| 8 | (0.203, −0.092) | (0.24, 0.06) | (0.2393, 0.0616) | 1.7 |
+
+- **8/8 picks** (gripper 17 % every time; no overload, NOT_REACHED or below_floor); **7/8 placements** within 4.3 mm (mean 2.8, RMS 3.0 mm, about the camera's own error). Round 4 was a scene error (the plate had not been removed; the target was 52 mm from its centre, on its 2 cm rim) and shows a real gap: neither `place_at` nor the agent checks that the target is clear.
+- Dry runs expired 4 times while waiting for a confirm; each was redone, and the go ran only when position and route were unchanged.
+- **Next:** a clear-target check before the release (proposed to the user), rotated cube (45°), the plate at other positions, the (0.25, 0.04) bias.
+
 ---
 
 ## 6. Next steps
 
 1. Merge remaining open PRs (`octos-robot-skills` #21 and #22, `moxin-org/AISLE` #664).
-2. Run a real-robot robustness sweep across grid positions, rotated objects, varied object sizes, the `(0.25, 0.04)` placement bias, and alternate plate positions.
+2. Real-robot robustness sweep: positions done (5.87: 8/8 picks, 7/8 placements within 4.3 mm); still to do: a clear-target check, rotated objects, varied object sizes, the `(0.25, 0.04)` placement bias, and alternate plate positions.
 3. Optional Phase 5: train and evaluate an ACT imitation-learning policy in Nexus simulation against the classical `pick_at` baseline.
