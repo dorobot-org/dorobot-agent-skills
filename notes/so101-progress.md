@@ -1398,6 +1398,13 @@ Review held both (#14 depends on #13: merge #13 first, then rebase #14). #13 reb
 - **Bias at (0.25, 0.04)**, three more placements, each picking the cube where the last left it (`data/bias_025_004.csv`): with the two from 5.84, dy = +4.3, +2.3, +3.5, +4.8, +3.7 (mean +3.7, sd 0.9 mm); dx = −4.1, −4.6, +1.8, +0.5, +0.7 (mean −1.1, sd 3.0 mm). y is systematic, x is scatter. The camera's own check at stickers 10 and 18 (5.48) read +2 to +3 mm in y in three of four, so about 1 to 3 mm is the camera; the remaining 1 to 2 mm is likely where the held cube sits (the plan assumes its middle 15 mm from the fixed jaw). Within ±10 mm; not corrected.
 - **Next:** rotated cube (45°): with the fixed jaw 20 mm from the middle, a 45° cube's half-diagonal (21.2 mm) puts the jaw on a corner; the fix is about 11 mm clearance (26 mm), which needs the jaws' full opening (asked the user). Then the clear-target check before release.
 
+
+### 5.89 Robustness 3: a cube turned 45 degrees (2026-12-05)
+
+- **Gripper fully open:** the moving jaw swings about 90 deg out (the user: the tips cannot be measured against each other), so it is out of the way on the descent whatever the fixed jaw's distance.
+- **Fix (`37c5213` on #21; #22 rebased to `10f296b`):** the fixed jaw comes down the object's half-diagonal plus 5 mm (26 mm) from its middle (`FIXED_JAW_OFFSET_M`), so it clears a square object at any turn (a 3 cm cube at 45 deg reaches 21.2 mm across). 65 pick/place tests (a new one over 0 to 90 deg); 3 mutants caught; full repo tests 652 passed. Bridge branch merged (`e5533dc`).
+- **Real arm:** cube turned about 45 deg at (0.198, −0.091); fixed jaw at (0.209, −0.067), 26 mm away; picked (gripper 17 %, closing squared it against the fixed jaw); placed at (0.25, −0.01), landed (0.2569, −0.0070) square to the table, 7.5 mm off (dx +6.9, dy +3.0; squaring slides the cube in the jaws). `data/rotated_cube.csv`, screenshots 56, 57.
+
 ---
 
 ## 6. Next steps
