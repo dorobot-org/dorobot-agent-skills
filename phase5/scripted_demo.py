@@ -37,8 +37,6 @@ import sys
 import time
 from pathlib import Path
 
-import numpy as np
-
 GITHUB = Path("/home/demo/Public/github_23garyd")
 STUDIO = GITHUB / "dorobot-studio"
 WORKFLOW = STUDIO / "tools/nexus_workflow"
@@ -77,6 +75,11 @@ ELEVATION_FALLBACK_DEG = (APPROACH_ELEVATION_DEG, -78.0, -75.0, -72.0, -70.0)
 # Close along the cube's own faces (the scene's cube is not rotated) instead of across the
 # approach: the jaws then meet a face, not a corner.
 ALIGN_TO_CUBE = os.environ.get("SO101_SIM_ALIGN", "1") == "1"
+# Of the grasps that plan, the one whose wrist_roll is nearest to this. Choosing the
+# smallest turn from READY gave two families 180 deg apart (-79 to -45 and +115 to +139
+# deg, the moving jaw on opposite sides), and ACT trained on both averaged them into a
+# roll that grasps nothing; with the four faces to choose from one family always plans.
+GRASP_ROLL_DEG = float(os.environ.get("SO101_SIM_GRASP_ROLL", "-60"))
 RELEASE_PCT = 40.0
 # Close only a little past where the jaws meet the 4 cm cube (about 28 % open, from the jaw's
 # arc: the real 3 cm cube meets them at 18.9 %): closing to 0 % squeezed the rigid cube out of
@@ -94,6 +97,18 @@ OPENING_AXIS = os.environ.get("SO101_SIM_OPENING_AXIS", "-x")
 # Cube positions sampled for the episodes (the plate stays at the scene's (0.19, 0.105)).
 CUBE_X = (0.17, 0.25)
 CUBE_Y = (-0.15, -0.04)
+# Near the base and the centre line only a grasp from the other roll family plans (3 of
+# 100 positions); that corner is left out so every demonstration grasps the same way.
+CUBE_EXCLUDED = (0.185, -0.07)  # x below and y above these
+
+
+def sample_position(rng):
+    while True:
+        x, y = rng.uniform(*CUBE_X), rng.uniform(*CUBE_Y)
+        if not (x < CUBE_EXCLUDED[0] and y > CUBE_EXCLUDED[1]):
+            return x, y
+
+
 SEND_HZ = 50
 HOLD_START_S, HOLD_CLOSE_S, HOLD_RELEASE_S, HOLD_END_S = 1.0, 0.8, 0.6, 1.5
 FPS = 20
@@ -123,12 +138,19 @@ def _bounds_deg():
     return pick.usable_bounds(raw, MARGIN_DEG)
 
 
-def _grasp(pick, cx, cy, side, elevation_deg):
+def _jaw_directions(cx, cy):
+    """Where the moving jaw may open: along the cube's faces (the four world axes), or
+    square to the approach on either side."""
+    if ALIGN_TO_CUBE:
+        return [(1.0, 0.0), (0.0, 1.0), (-1.0, 0.0), (0.0, -1.0)]
+    yaw = math.atan2(cy, cx)
+    return [(-side * math.sin(yaw), side * math.cos(yaw)) for side in (1, -1)]
+
+
+def _grasp(pick, cx, cy, jaw_dir, elevation_deg):
     e, yaw = math.radians(elevation_deg), math.atan2(cy, cx)
     a = (math.cos(e) * math.cos(yaw), math.cos(e) * math.sin(yaw), math.sin(e))
-    ox, oy = -side * math.sin(yaw), side * math.cos(yaw)  # where the moving jaw opens
-    if ALIGN_TO_CUBE:  # the world axis nearest to that
-        ox, oy = (float(np.sign(ox)), 0.0) if abs(ox) > abs(oy) else (0.0, float(np.sign(oy)))
+    ox, oy = jaw_dir  # where the moving jaw opens
     if OPENING_AXIS == "-y":
         x_axis = (-a[2] * oy, a[2] * ox, a[0] * oy - a[1] * ox)  # a x (ox, oy, 0)
     else:
@@ -145,20 +167,10 @@ def _grasp(pick, cx, cy, side, elevation_deg):
 def plan(cube_xy, plate_xy):
     """Waypoints (stage, joints incl. gripper %, speed) from READY back to READY.
 
-    Near vertical the solver's elevation check (0.2 deg, on the asin of the approach's z)
-    sometimes does not converge; a slightly less steep approach is tried then.
+    Each jaw direction is tried from the steepest approach down: near vertical the
+    solver's elevation check (0.2 deg, on the asin of the approach's z) sometimes does not
+    converge, and a slightly less steep approach then plans.
     """
-    pick = _pick_module()
-    errors = []
-    for elevation in ELEVATION_FALLBACK_DEG:
-        try:
-            return _plan(cube_xy, plate_xy, elevation)
-        except pick.PlanError as e:
-            errors.append(e)
-    raise errors[0]
-
-
-def _plan(cube_xy, plate_xy, elevation_deg):
     pick = _pick_module()
     bounds = _bounds_deg()
     pick_profile = pick.Profile(
@@ -171,14 +183,16 @@ def _plan(cube_xy, plate_xy, elevation_deg):
         grasp_pct=CLOSE_PCT,
     )
     options, errors = [], []
-    for side in (1, -1):
-        grasp, tcp = _grasp(pick, *cube_xy, side, elevation_deg)
-        try:
-            wps = pick.plan_pick(grasp, READY, bounds, pick_profile)
-        except pick.PlanError as e:
-            errors.append(str(e))
-            continue
-        options.append((abs(wps[-1].joints["wrist_roll"] - READY["wrist_roll"]), grasp, wps))
+    for jaw_dir in _jaw_directions(*cube_xy):
+        for elevation in ELEVATION_FALLBACK_DEG:
+            grasp, _ = _grasp(pick, *cube_xy, jaw_dir, elevation)
+            try:
+                wps = pick.plan_pick(grasp, READY, bounds, pick_profile)
+            except pick.PlanError as e:
+                errors.append(str(e))
+                continue
+            options.append((abs(wps[-1].joints["wrist_roll"] - GRASP_ROLL_DEG), grasp, wps))
+            break
     if not options:
         raise pick.PlanError(errors[0])
     _, grasp, picked = min(options, key=lambda o: o[0])
@@ -393,7 +407,7 @@ def collect(out, episodes, seed):
     rows = []
     with (out / "collect.log").open("a") as log:
         for i in range(episodes):
-            x, y = rng.uniform(*CUBE_X), rng.uniform(*CUBE_Y)
+            x, y = sample_position(rng)
             job = out / f"ep{i:03d}"
             t0 = time.monotonic()
             try:

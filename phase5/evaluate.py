@@ -78,7 +78,7 @@ def act(checkpoint: Path, out: Path, trials: int, seed: int, steps: int) -> None
     rng = random.Random(seed)
     rows = []
     for i in range(trials):
-        x, y = rng.uniform(*sd.CUBE_X), rng.uniform(*sd.CUBE_Y)  # as in scripted_demo.collect
+        x, y = sd.sample_position(rng)  # as in scripted_demo.collect
         t0 = time.monotonic()
         r = trial(out / f"trial{i:03d}", checkpoint, x, y, steps) | {"trial": i}
         r["wall_s"] = round(time.monotonic() - t0, 1)
