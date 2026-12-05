@@ -1391,6 +1391,13 @@ Review held both (#14 depends on #13: merge #13 first, then rebase #14). #13 reb
 - Dry runs expired 4 times while waiting for a confirm; each was redone, and the go ran only when position and route were unchanged.
 - **Next:** a clear-target check before the release (proposed to the user), rotated cube (45°), the plate at other positions, the (0.25, 0.04) bias.
 
+
+### 5.88 Robustness 2: plate on the right; the (0.25, 0.04) bias (2026-12-05)
+
+- **Plate on the right** (centre (0.229, −0.095) by name), cube at (0.238, 0.061): pick, then `place_at(0.229, −0.095, surface_height=0.006)`; the cube ended in the plate at (0.236, −0.104), 11 mm from its centre (7 mm on the left, 5.85). `data/plate_demo.csv`.
+- **Bias at (0.25, 0.04)**, three more placements, each picking the cube where the last left it (`data/bias_025_004.csv`): with the two from 5.84, dy = +4.3, +2.3, +3.5, +4.8, +3.7 (mean +3.7, sd 0.9 mm); dx = −4.1, −4.6, +1.8, +0.5, +0.7 (mean −1.1, sd 3.0 mm). y is systematic, x is scatter. The camera's own check at stickers 10 and 18 (5.48) read +2 to +3 mm in y in three of four, so about 1 to 3 mm is the camera; the remaining 1 to 2 mm is likely where the held cube sits (the plan assumes its middle 15 mm from the fixed jaw). Within ±10 mm; not corrected.
+- **Next:** rotated cube (45°): with the fixed jaw 20 mm from the middle, a 45° cube's half-diagonal (21.2 mm) puts the jaw on a corner; the fix is about 11 mm clearance (26 mm), which needs the jaws' full opening (asked the user). Then the clear-target check before release.
+
 ---
 
 ## 6. Next steps
