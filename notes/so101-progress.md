@@ -1405,6 +1405,17 @@ Review held both (#14 depends on #13: merge #13 first, then rebase #14). #13 reb
 - **Fix (`37c5213` on #21; #22 rebased to `10f296b`):** the fixed jaw comes down the object's half-diagonal plus 5 mm (26 mm) from its middle (`FIXED_JAW_OFFSET_M`), so it clears a square object at any turn (a 3 cm cube at 45 deg reaches 21.2 mm across). 65 pick/place tests (a new one over 0 to 90 deg); 3 mutants caught; full repo tests 652 passed. Bridge branch merged (`e5533dc`).
 - **Real arm:** cube turned about 45 deg at (0.198, −0.091); fixed jaw at (0.209, −0.067), 26 mm away; picked (gripper 17 %, closing squared it against the fixed jaw); placed at (0.25, −0.01), landed (0.2569, −0.0070) square to the table, 7.5 mm off (dx +6.9, dy +3.0; squaring slides the cube in the jaws). `data/rotated_cube.csv`, screenshots 56, 57.
 
+- **More turned-cube runs** (the user turned the cube in place each time; `data/rotated_cube.csv`, screenshots 58 to 63):
+
+| Run | Turn | Pick from (m) | Place at (m) | Landed (m) | Error (mm) |
+|---|---|---|---|---|---|
+| 1 | ~45° | (0.198, −0.091) | (0.25, −0.01) | (0.2569, −0.0070) | 7.5 |
+| 2 | ~20° | (0.228, 0.013) | (0.18, 0.06) | (0.176, 0.061) | 4.1 |
+| 3 | ~60° | (0.229, 0.003) | (0.21, −0.10) | (0.204, −0.097) | 6.7 |
+| 4 | ~30° | (0.204, −0.098) | (0.25, 0.04) | (0.2519, 0.0437) | 4.2 |
+
+- **4/4 picks** (gripper 17 % each time). The cube lands square to the jaws, which turn with the pan between pick and place (run 3 landed turned ~20° to the table). Placements mean 5.6 mm, about 3 mm worse than a square cube (2.8 mm, 5.87): squaring slides the cube in the jaws. Near the folded arm (runs 2, 3) the colour blob was clipped by the arm box or hidden by the wrist; the name lookup was used.
+
 ---
 
 ## 6. Next steps
