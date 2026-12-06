@@ -1438,6 +1438,15 @@ Review held both (#14 depends on #13: merge #13 first, then rebase #14). #13 reb
 
 - **ACT v2** (`scripted-v2`, seed 2: 55/60 saved, all five failures drops in transfer after a 41 to 106 mm lift; 20k steps on 16,241 frames, 42 min, peak 5.1 GB): every held-out rollout stayed at READY (2/2 before stopping). Cause: each demonstration began with ~24 frames at READY (a 1 s hold in the timeline plus the `go` file touched after recording started), so at READY, with an unchanging image, the label was "stay"; with one action step at a time the state never changed and the policy never left (v1 only moved because the two roll families averaged into a motion). Fix: no hold at the start, and the leader starts when `status.json` says recording (target changes from frame 1, the arm from frame 3); 2/2 test demos succeeded. Collecting `scripted-v3` (same positions), then ACT v3 and the 20-position comparison.
 
+- **Comparison on 20 held-out positions (seed 100, same cube positions for both; `data/phase5_eval_20_positions.csv` in the report folder):**
+
+| Method | Success | Notes |
+|---|---|---|
+| Scripted `pick_at` (classical planner, ground-truth cube position) | **18/20** | both failures dropped the cube in transfer after lifting 51 and 164 mm |
+| ACT v3 (`scripted-v3`: 55/60 saved, 15,094 frames; Studio settings, ResNet18 from random weights; 20k steps, 42 min, peak 4.5 GB) | **0/20** | 10/20 reached the cube and closed (cube pushed up to 117 mm, lifted at most 9 mm); 9/20 left READY briefly or not at all and ended there; 1 stopped short |
+
+  ACT now moves to the cube and closes in half the trials but does not place the jaws precisely enough to hold it. Studio's train job always starts the ResNet18 from random weights (`--policy.pretrained_backbone_weights=null`); `phase5/train_act_direct.py` trains the same dataset with LeRobot's ImageNet weights and 40k steps (ACT v4, running), evaluated the same way.
+
 ---
 
 ## 6. Next steps
