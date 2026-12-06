@@ -110,7 +110,10 @@ def sample_position(rng):
 
 
 SEND_HZ = 50
-HOLD_START_S, HOLD_CLOSE_S, HOLD_RELEASE_S, HOLD_END_S = 1.0, 0.8, 0.6, 1.5
+# No hold at the start, and the leader starts as the recording does: a policy that sees the
+# same ready pose and the same image for the first second of every episode learns to stay
+# there (ACT, one action step at a time, never left READY).
+HOLD_START_S, HOLD_CLOSE_S, HOLD_RELEASE_S, HOLD_END_S = 0.0, 0.8, 0.6, 1.5
 FPS = 20
 
 
@@ -226,7 +229,8 @@ def timed(waypoints):
     names = (*JOINTS, "gripper")
     out = [(0.0, [READY[n] for n in names])]
     t = HOLD_START_S
-    out.append((t, [READY[n] for n in names]))
+    if t > 0:
+        out.append((t, [READY[n] for n in names]))
     prev = READY
     for w in waypoints:
         body = max(abs(w.joints[j] - prev[j]) for j in JOINTS)
@@ -255,12 +259,20 @@ def sample(timeline, t):
 # -- the worker side: runs inside Studio's worker process (``scripted_demo.py worker CFG``) --
 
 
+def _recording(status):
+    try:
+        return json.loads(status.read_text()).get("phase") == "recording"
+    except (OSError, ValueError):
+        return False
+
+
 def scripted_leader(config, directory, stop, errors):
-    """Replacement for capture.leader_input: READY until ``go`` exists, then the plan."""
+    """Replacement for capture.leader_input: READY until the take is recording, then the
+    plan."""
     fd = None
     try:
         timeline = json.loads((Path(directory) / "plan.json").read_text())
-        go = Path(directory) / "go"
+        status = Path(directory) / "status.json"
         fd = os.open(directory, os.O_DIRECTORY)
         with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as channel:
             channel.setblocking(False)
@@ -268,7 +280,7 @@ def scripted_leader(config, directory, stop, errors):
             started = None
             deadline = time.monotonic()
             while not stop.is_set():
-                if started is None and go.exists():
+                if started is None and _recording(status):
                     started = time.monotonic()
                 t = 0.0 if started is None else time.monotonic() - started
                 try:
@@ -366,7 +378,6 @@ def episode(job, x, y, log):
         wait(lambda s: s.get("phase") == "ready", "reset")
         send("record")
         wait(lambda s: s.get("phase") == "recording", "recording")
-        (job / "go").touch()
         frames = math.ceil(timeline[-1][0] * FPS) + 4
         wait(lambda s: s.get("frames", 0) >= frames, "the plan", timeline[-1][0] * 3 + 30)
         send("finish")
