@@ -1445,7 +1445,9 @@ Review held both (#14 depends on #13: merge #13 first, then rebase #14). #13 reb
 | Scripted `pick_at` (classical planner, ground-truth cube position) | **18/20** | both failures dropped the cube in transfer after lifting 51 and 164 mm |
 | ACT v3 (`scripted-v3`: 55/60 saved, 15,094 frames; Studio settings, ResNet18 from random weights; 20k steps, 42 min, peak 4.5 GB) | **0/20** | 10/20 reached the cube and closed (cube pushed up to 117 mm, lifted at most 9 mm); 9/20 left READY briefly or not at all and ended there; 1 stopped short |
 
-  ACT now moves to the cube and closes in half the trials but does not place the jaws precisely enough to hold it. Studio's train job always starts the ResNet18 from random weights (`--policy.pretrained_backbone_weights=null`); `phase5/train_act_direct.py` trains the same dataset with LeRobot's ImageNet weights and 40k steps (ACT v4, running), evaluated the same way.
+  ACT v3 moves to the cube and closes in half the trials but does not place the jaws precisely enough to hold it. Studio's train job always starts the ResNet18 from random weights (`--policy.pretrained_backbone_weights=null`).
+- **ACT v4** (`phase5/train_act_direct.py`: the same prepared dataset and Studio arguments, but LeRobot's ImageNet ResNet18 weights and 40k steps; 82 min, peak 4.6 GB, loss 14.2 → 0.000; Studio rollout unchanged): **1/20**. It now leaves READY every time; 17/20 reached the cube and closed, but the descent or the close pushed the cube 2 to 10 cm, mostly outward (+x); one trial lifted it 77 mm and put it on the plate. Chart `05_phase5_act_vs_pick_at.png`.
+- **Reading:** with 55 scripted demonstrations, ACT learns the motion (reach, close, lift, carry) but not the millimetre placement a 4 cm cube in 55 %-open jaws needs; the classical planner gets the cube position exactly (here from the simulator; on the real arm from the calibrated camera, 4.8 mm RMS) and succeeds 18/20. More data (or teleop data), temporal ensembling and a longer chunk are the usual next levers; not tried.
 
 ---
 
@@ -1453,4 +1455,4 @@ Review held both (#14 depends on #13: merge #13 first, then rebase #14). #13 reb
 
 1. Merge remaining open PRs (`octos-robot-skills` #21 and #22, `moxin-org/AISLE` #664).
 2. Real-robot robustness sweep: positions (5.87), plate positions and bias (5.88), turned cube (5.89) and a clear-target check (5.90) done; still to do: other object sizes (the close goal and width are measured for the 3 cm cube only).
-3. Phase 5 (in progress, 5.91): 58 scripted demonstrations collected; next train ACT, evaluate ACT against scripted `pick_at` on the same 20 held-out positions, then the user's leader-arm teleop data (needs the split jaw colliders in Studio, or a Studio PR).
+3. Phase 5 (5.91): scripted `pick_at` 18/20 vs ACT 0/20 (Studio settings) and 1/20 (ImageNet backbone, 40k steps) on 20 held-out positions. Next: leader-arm teleop data in the Studio GUI once Studio #113 is merged; optionally more demonstrations, temporal ensembling, a longer chunk.
