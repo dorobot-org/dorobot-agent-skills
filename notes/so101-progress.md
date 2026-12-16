@@ -1458,6 +1458,13 @@ Review held both (#14 depends on #13: merge #13 first, then rebase #14). #13 reb
 - **Fork PR CI:** Bob enabled "Run workflows from fork pull requests" for the private skills repo; #27/#28/#29 were closed and reopened to trigger it: all green (title check; tests on py3.10, 3.11, 3.12).
 - **AISLE #664:** merged `main` (`90dc00a`, 85 commits ahead) into the branch (`e03d6cd`; the three generated files regenerated with `tools/docs_inventory.py` and `tools/benchmark_release.py`, differing from `main` only by this PR's graph), and CI now clones the node from `dorobot-org` at `e115c43` (`bd7ab94`). Local: ruff clean; `pytest -m unit` 2228 passed before one subprocess timeout that fails the same way on unchanged `main` (machine load ~13; a full local run could not finish). GitHub CI all green: unit (1 h 25 min), unit-linux, nano-rust, octos-rust. Still approved and mergeable; waiting for a maintainer.
 
+### 5.93 Real arm again after ten days: regression pick and place (2026-12-16)
+
+- **Setup**: bridge restarted on epyc after the 72 h dora soak (pilot1 P-05) finished, so no other dora dataflow was running. Node checkout now `dorobot-org/so-arm101-dora-node` `83ac6ae` (same code as our #8-#18); skills `local/demo-integration` `2ac146e` (same commits as #27-#29). Arm at rest, torque off, no faults or safety events; the camera found the cube at (0.254, 0.039), where the last bias run left it.
+- **Pick** (dry run, confirmed, go): from (0.254, 0.039), fixed jaw down at (0.250, 0.065), grip 8 mm above the table; gripper 17 %, holding.
+- **Place** (camera clear check passed, dry run, confirmed, go): target (0.210, −0.100); landed (0.215, −0.104), **6.4 mm** off (dx +5, dy −4). Back at rest, torque off, no safety events.
+- The whole stack (agent → MCP → bridge → dora → node → servos) works unchanged after the node moved to dorobot-org.
+
 ---
 
 ## 6. Next steps
