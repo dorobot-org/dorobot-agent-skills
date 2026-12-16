@@ -1475,6 +1475,17 @@ Review held both (#14 depends on #13: merge #13 first, then rebase #14). #13 reb
 - **PRs:** `object_width` as [#30](https://github.com/dorarobotics/octos-robot-skills/pull/30) (CI green on py3.10/3.11/3.12). Short objects, decided by the user: **grip on the node's floor rather than refuse** ([#31](https://github.com/dorarobotics/octos-robot-skills/pull/31), `fe1df52`): grip = max(floor, min(max(8 mm, floor + 3 mm), height / 2)); the dry run says when the grip is on the floor and that below_floor may be reported; an object whose top is under 3 mm above the grip is refused. 7 new tests, 4 mutants caught; CI mirror 696 passed (py3.10 mypy crashed once on a shared cache when run in parallel; clean alone). Both cherry-picked onto the bridge's `local/demo-integration` (`ad272af`, `4dcb89f`).
 - **Still open:** a higher grip for tall objects; more friction or squeeze for smooth round ones.
 
+### 5.95 Cluttered table: "put the round box into the red plate" (2026-12-16)
+
+- **Scene**: red plate (Ø 11 cm), the round box (Ø 42 × 25 mm, taped), the black cube, the blue flat box, two yellow toys, two pens. The calibrated search area (screenshot 71) is about the plate plus the round box: the cube and blue box first lay about 3 cm past its far edge, and the toys and the blue box later just past its right edge. Named lookups there were refused ("outside the search area") even though the model found the right object.
+- **Named lookups**: no mix-ups among seven objects. Inside the area every object agreed within 1 mm between two lookups (cube, round box, plate). One later lookup of "the round red box" while it sat in the plate returned the plate area; the more specific "the round box with green dots" was used after that.
+- **Pick near neighbours (known gap)**: `pick_at` picks the fixed jaw's side by the shorter wrist turn and checks nothing around the grasp. The moving jaw opened toward a yellow toy about 5 to 6 cm away, so the user moved the toy and the blue box to about 10 cm, checked on a camera frame, before the go. Adding a neighbour check (or a side choice away from neighbours) is open.
+- **Runs** (`object_width` 0.042; place `onto` "the red plate", `surface_height` 0.006):
+  1. Picked (27 %), placed in the plate, confirmed by the user; landed in the plate. (A later snapshot looked wrong only because the user had already moved the box back.)
+  2. Demo run, the user filming, authorised to run without a "c" per step (dry runs still before every go, stop on any failed check): picked (27 %); the place dry run's camera check passed, but **the go's check refused** ("the rim of the red plate on the right side"). Stopped; on the user's choice (C) the box was set down on the table instead (dry run, go, no events).
+  3. Retake: the user confirmed the plate was empty and the place ran with `check_clear: false`; picked (27 %), placed, landed (0.239, 0.041), **about 2 mm** from the plate's centre. No safety events.
+- **Finding, #30's clear radius**: inside a plate the check circle grows with the half-diagonal, 27 → 36 mm for 42 mm; in an 11 cm plate that reaches the rim and the model's answer flips between runs. A round object's footprint is its radius (21 mm) whatever its turn, so the half-diagonal over-widens it. Possible fix: widen `onto` by the footprint (half the width plus a few mm), or take the object's shape. Not done yet.
+
 ---
 
 ## 6. Next steps
