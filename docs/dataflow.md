@@ -4,7 +4,7 @@ Phase 0 step 4 deliverable. Traced by reading the code at these commits (2026-11
 octos-robot-skills `034600f`, so-arm101-dora-node `f157493`, AISLE `34a2b5f`.
 File references are relative to each repo.
 
-There are two ways a motion request reaches `so_arm101_node/node.py`:
+There are two ways a motion request reaches `so_arm101_node/node.py` (a third simulation path, Studio's Nexus, does not use the node; see C):
 
 - **A. Runtime path** (Claude Code / OctOS → bridge → node → real or simulated servos). This is what Phase 4 uses.
 - **B. AISLE evaluation path** (planner → node → budget-guard → Genesis), the path reproduced in steps 2–3. Same node code, different transport and clock.
@@ -103,6 +103,50 @@ Differences from path A:
 - **No bridge**: S1–S6 do not exist here. The planner talks SPEC directly, and the heartbeat watchdog (S16) is disabled.
 - **Extra guard**: AISLE's frozen `budget-guard` (S17–S20) sits between the node and the physics. In the 10-episode run it clamped **0 of 29806** joint commands, because the node's own checks (S11, S12) already keep commands inside AISLE's limits.
 - **Reset**: `reset_done` makes the node cancel the move in flight → the 9 `PREEMPTED` responses seen in step 3.
+
+---
+
+## C. Studio Nexus path (Phase 5, added 2026-12-16)
+
+Dorobot Studio's SO-101 cube-to-plate scene, used in Phase 5 to record demonstrations, train ACT and compare it with the planner (notes 5.91). The robot node is **not** in this path: Studio's own runtime sets joint targets. What it shares with A and B is the pick planner, `so_arm101_node.pick`, which generated the scripted demonstrations.
+
+```mermaid
+flowchart LR
+    SRC["leader input, 50 Hz<br/>scripted demonstrator (so_arm101_node.pick)<br/>or the physical leader arm"] -- "6 values: 5 joints (deg), gripper (%)<br/>leader.sock" --> SES["dorobot-so101-session<br/>(Studio runtime, Rust)<br/>Nexus GPU physics"]
+    SES -- "frames at 20 Hz: camera RGB,<br/>joints, cube and plate poses" --> W["tools/nexus_workflow/worker.py<br/>capture: score the take,<br/>save as LeRobot v3"]
+    W -- "saved episodes" --> T["train: lerobot ACT<br/>(chunk 20, batch 8)"]
+    T -- "checkpoint" --> R["rollout: ACT closed loop<br/>video, score"]
+    R -- "joint targets" --> SES
+```
+
+Differences from A and B:
+- **Controller**: none of the node's code runs; the session maps degrees to radians and gripper percent to the joint range and drives the joints itself. Its results say nothing about the node's safety checks.
+- **Safety checks**: S1 to S20 do not exist here. The capture scores each take instead (cube lifted ≥ 25 mm, then settled on the plate).
+- **Time**: real-time capture, each 20 Hz frame advances physics 5 × 0.01 s; not AISLE's deterministic lockstep.
+- **Robot model**: the URDF is loaded through Rapier, so collision shapes are decided there (see "Where Nexus comes from").
+
+### Genesis and Nexus compared
+
+| | Genesis (in AISLE) | Nexus (in Studio) |
+|---|---|---|
+| Where | AISLE's physics node `dora-genesis` | Studio's GPU physics, vendored in `dorobot-studio/runtime/vendor` |
+| Robot code that runs | The real node: `So101Controller` with the aisle backend, plus AISLE's planner and budget guard | Studio's runtime sets joint targets; no node code |
+| Time | Lockstep turns in simulated time: same seed, same result | Real-time capture: 20 Hz frames of 5 × 0.01 s steps |
+| What the sim provides | Exact object poses (oracle) and an episode verdict | Camera images, joint state and object poses, saved as LeRobot datasets |
+| Used for | Checking control code before the real arm: Phase 0 baseline 10/10 (0 of 29,806 commands clamped); Phase 3 pick planner 10/10, 0 guard violations | Learning: record demonstrations (scripted or leader arm), train ACT, replay closed loop; planner 18/20 vs ACT 0 to 1/20 |
+| Question it answers | Is this code correct and safe before it runs on the arm? | Can a learned policy do the task, and how does it compare with the planner? |
+| Limit found | Its grasp passed 10/10, but it did not show the real arm's sag (about 8 mm), the fixed jaw pushing the cube, or the gripper overload | One convex hull per collision mesh filled the gap between the jaws; nothing could be held until the jaw colliders were split (Studio #113) |
+
+Both are needed: AISLE runs the node's own code with exact poses and repeatable results, so a failure points at a line of code; Nexus renders images and records, trains and replays policies, which AISLE's evaluation does not do.
+
+### Where Nexus comes from
+
+- **Upstream**: Nexus is a GPU physics engine by Dimforge, the open-source team behind the Rapier physics engine. Studio copies its source into the repository instead of taking it from a package registry.
+- **In Studio**: `dorobot-studio/runtime/vendor/nexus`, beside its dependencies `khal` and `vortx`. `vendor/provenance.json` pins the upstream revisions: nexus `ca2cc91d6a3c`, khal `57ad7b6badd5`, vortx `e7b9add21702` (all from `github.com/dimforge`), and notes that only runtime Rust sources were copied, with the engine code unchanged.
+- **Inside**: crates `nexus3d`, `nexus_rbd3d` (rigid-body dynamics), `nexus_viewer3d` and others. GPU shaders are compiled with cargo-gpu (rust-gpu), which is why building the session needed cargo-gpu 0.10.0.
+- **Relation to Rapier**: the robot is first loaded from the URDF into a Rapier world with `rapier3d-urdf`, then converted for the GPU by Nexus. Collision shapes are therefore decided at the Rapier load: every collision mesh becomes one convex hull (`MeshConverter::ConvexHull` in `runtime/src/physics.rs`), which is where the gripper wedge came from. Nexus's shape conversion has no compound shape, so Rapier's convex decomposition (which produces one) cannot be used; the fix splits the jaw meshes into several convex pieces in the URDF instead.
+- **Use in this project**: the `dorobot-so101-session` program links Nexus; `tools/nexus_workflow/worker.py` runs it for its three job kinds: capture, train and rollout.
+- **Not to be confused with** `dorobot-org/dorobot-nexus`: a separate reinforcement-learning project, not this physics engine, and not used here.
 
 ---
 
