@@ -1486,10 +1486,22 @@ Review held both (#14 depends on #13: merge #13 first, then rebase #14). #13 reb
   3. Retake: the user confirmed the plate was empty and the place ran with `check_clear: false`; picked (27 %), placed, landed (0.239, 0.041), **about 2 mm** from the plate's centre. No safety events.
 - **Finding, #30's clear radius**: inside a plate the check circle grows with the half-diagonal, 27 → 36 mm for 42 mm; in an 11 cm plate that reaches the rim and the model's answer flips between runs. A round object's footprint is its radius (21 mm) whatever its turn, so the half-diagonal over-widens it. Possible fix: widen `onto` by the footprint (half the width plus a few mm), or take the object's shape. Not done yet.
 
+### 5.96 Review of #27/#28/#29 fixed and merged; #30/#31 rebased (2026-12-16/17)
+
+- **Review**: Bob requested changes on all three. Every item was fixed, with a test each, and every fix was reverted once to confirm a test fails. #27 `f309a78`, #28 `ebbd522`, #29 `3b5225f` + `90f1454`. The main points:
+  - **Before a go claims its dry run**: `object_height`, `surface_height` and `object_width` are checked first, and so are the place arguments and the held object. A bad value takes no motion lease, leaves the valid dry run in place, and costs no camera frame or vision call.
+  - **Bound into the dry run**: `check_clear` and `onto` are part of the dry-run record, so a go cannot drop the camera check or change the target.
+  - **One place entry point**: the clear check moved into `pick_place.run_place_tool`, so the skill and `pick_place.py place_at` on the command line run the same checks.
+  - **Whole-circle check**: the circle's four extreme points must be in the image and in the search area, and its middle must not be in an excluded area. `object_position` now forwards the camera's `--include` / `--exclude` (Bob caught that it did not, so that part never ran on the real path).
+  - **Robustness**: strict JSON with no `Infinity`; damaged holding records are refused; capabilities are read once per call (3 → 1); the jaw-side fallback checks the other side; the vision call has a 30 s timeout and 1024 `max_tokens`.
+- **Merged** 2026-12-17 (squash): #27 `ced57bb`, #28 `f95d6e3`, #29 `242eceb`. Main's tree equals the reviewed #29 branch.
+- **#30/#31** rebased onto main (`e5a9606`, `056be28`; same trees as before). #30 now shows only its own two commits.
+- **Bridge**: the running bridge still uses the old `local/demo-integration`, built on the pre-reset history. `local/demo-integration-v2` = the #31 branch; for so-arm101 the bridge code, manifest and dataflow are the same. Switch to it at the next bridge restart.
+
 ---
 
 ## 6. Next steps
 
-1. Merge remaining open PRs (`octos-robot-skills` #27/#28/#29, recovered #21/#22/#24; `moxin-org/AISLE` #664, whose CI needs the `dorobot-org` node URL; Studio #113).
+1. Merge remaining open PRs (`octos-robot-skills` #27/#28/#29 merged 12-17; #30/#31 open; `moxin-org/AISLE` #664, whose CI needs the `dorobot-org` node URL; Studio #113).
 2. Real-robot robustness sweep: positions (5.87), plate positions and bias (5.88), turned cube (5.89) and a clear-target check (5.90) done; still to do: other object sizes (the close goal and width are measured for the 3 cm cube only).
 3. Phase 5 (5.91): scripted `pick_at` 18/20 vs ACT 0/20 (Studio settings) and 1/20 (ImageNet backbone, 40k steps) on 20 held-out positions. Next: leader-arm teleop data in the Studio GUI once Studio #113 is merged; optionally more demonstrations, temporal ensembling, a longer chunk.
